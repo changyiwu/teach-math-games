@@ -8,27 +8,27 @@
   <meta name="description" content="看累積次數、累積相對次數分配折線圖：先點出要讀的點，再選出未滿、以上（含）、某一組的人數或百分比，以及贏過幾人；也有兩班兩條線的比較。">
   <style>
     :root {
-      --bg: #0b1020;
-      --bg-2: #141b34;
-      --panel: rgba(20, 27, 52, 0.82);
-      --card: rgba(30, 41, 72, 0.9);
-      --line: rgba(148, 163, 184, 0.25);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-2: #fbbf24;
-      --win: #22c55e;
-      --lose: #ef4444;
-      --cyan: #22d3ee;
+      --bg: #0d1117;
+      --bg-2: #161b22;
+      --panel: rgba(22, 27, 34, 0.92);
+      --card: #161b22;
+      --line: rgba(240, 246, 252, 0.12);
+      --text: #f0f6fc;
+      --muted: #b1bac4;
+      --accent: #38bdf8;
+      --accent-2: #7dd3fc;
+      --win: #3fb950;
+      --lose: #f85149;
+      --cyan: #38bdf8;
       --pink: #f9a8d4;
     }
 
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; }
     body {
-      background: radial-gradient(ellipse at 50% 20%, var(--bg-2), var(--bg) 70%) fixed;
+      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
       color: var(--text);
-      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       -webkit-tap-highlight-color: transparent;
       overflow: hidden;
     }
@@ -38,7 +38,7 @@
 
     .topbar {
       flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 18px;
-      border-bottom: 1px solid var(--line); background: rgba(11, 16, 32, 0.55); backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--line); background: rgba(13, 17, 23, 0.88); backdrop-filter: blur(6px);
     }
     .home { color: var(--muted); text-decoration: none; font-size: 0.95rem; white-space: nowrap; }
     .home:hover, .home:focus-visible { color: var(--text); }
@@ -48,7 +48,7 @@
     .streak { color: var(--accent); }
     .streak[hidden] { display: none; }
     .icon-btn {
-      border: 1px solid var(--line); background: rgba(15, 23, 42, 0.6); color: var(--text);
+      border: 1px solid var(--line); background: rgba(22, 27, 34, 0.6); color: var(--text);
       border-radius: 10px; width: 40px; height: 36px; font-size: 1.1rem; cursor: pointer;
     }
     .icon-btn:hover { border-color: var(--cyan); }
@@ -75,7 +75,7 @@
     .ctl .label { color: var(--muted); font-size: 0.92rem; }
     .ctl button {
       width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
-      background: rgba(15, 23, 42, 0.6); color: var(--text); font-size: 1.1rem; cursor: pointer;
+      background: rgba(22, 27, 34, 0.6); color: var(--text); font-size: 1.1rem; cursor: pointer;
     }
     .ctl button:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
     .ctl button:disabled { opacity: 0.35; cursor: default; }
@@ -98,11 +98,11 @@
     .keys { color: var(--muted); font-size: 0.85rem; opacity: 0.8; }
     .keys kbd {
       display: inline-block; padding: 1px 7px; border: 1px solid var(--line); border-bottom-width: 2px;
-      border-radius: 6px; background: rgba(15, 23, 42, 0.6); font-family: inherit; font-size: 0.85em;
+      border-radius: 6px; background: rgba(22, 27, 34, 0.6); font-family: inherit; font-size: 0.85em;
     }
 
     /* ── 作答 ── */
-    .timer { flex: 0 0 auto; height: 10px; background: rgba(15, 23, 42, 0.8); }
+    .timer { flex: 0 0 auto; height: 10px; background: rgba(22, 27, 34, 0.8); }
     .timer > i { display: block; height: 100%; width: 100%; transform-origin: left center; background: linear-gradient(90deg, var(--cyan), var(--accent-2)); }
     body.urgent .timer > i { background: linear-gradient(90deg, var(--accent), var(--lose)); }
 
@@ -144,7 +144,7 @@
 
     .chart { display: block; width: 100%; height: auto; max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
     .chart.live { cursor: pointer; }
-    .chart text { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
+    .chart text { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif; }
     .chart .tk { fill: #94a3b8; font-size: 17px; }
     .chart .ttl { fill: #cbd5e1; font-size: 17px; }
     .chart .vl { font-size: 17px; font-weight: 700; paint-order: stroke; stroke: #0b1020; stroke-width: 4px; }

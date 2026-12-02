@@ -8,18 +8,18 @@
   <meta name="description" content="一步一步解一元一次方程式：每次從四個操作裡挑一個，限時內把方程式變成 x = □。">
   <style>
     :root {
-      --bg: #0b1020;
-      --bg-2: #141b34;
-      --panel: rgba(20, 27, 52, 0.82);
-      --card: rgba(30, 41, 72, 0.9);
-      --line: rgba(148, 163, 184, 0.25);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-2: #fbbf24;
-      --win: #22c55e;
-      --lose: #ef4444;
-      --cyan: #22d3ee;
+      --bg: #0d1117;
+      --bg-2: #161b22;
+      --panel: rgba(22, 27, 34, 0.92);
+      --card: #161b22;
+      --line: rgba(240, 246, 252, 0.12);
+      --text: #f0f6fc;
+      --muted: #b1bac4;
+      --accent: #38bdf8;
+      --accent-2: #7dd3fc;
+      --win: #3fb950;
+      --lose: #f85149;
+      --cyan: #38bdf8;
     }
 
     * { box-sizing: border-box; }
@@ -27,9 +27,9 @@
     html, body { margin: 0; height: 100%; }
 
     body {
-      background: radial-gradient(ellipse at 50% 20%, var(--bg-2), var(--bg) 70%) fixed;
+      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
       color: var(--text);
-      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       -webkit-tap-highlight-color: transparent;
       overflow: hidden;
     }
@@ -52,7 +52,7 @@
       gap: 12px;
       padding: 10px 18px;
       border-bottom: 1px solid var(--line);
-      background: rgba(11, 16, 32, 0.55);
+      background: rgba(13, 17, 23, 0.88);
       backdrop-filter: blur(6px);
     }
 
@@ -77,7 +77,7 @@
 
     .icon-btn {
       border: 1px solid var(--line);
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(22, 27, 34, 0.6);
       color: var(--text);
       border-radius: 10px;
       width: 40px;
@@ -150,7 +150,7 @@
       height: 34px;
       border-radius: 50%;
       border: 1px solid var(--line);
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(22, 27, 34, 0.6);
       color: var(--text);
       font-size: 1.1rem;
       cursor: pointer;
@@ -208,7 +208,7 @@
       border: 1px solid var(--line);
       border-bottom-width: 2px;
       border-radius: 6px;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(22, 27, 34, 0.6);
       font-family: inherit;
       font-size: 0.85em;
     }
@@ -217,7 +217,7 @@
     .timer {
       flex: 0 0 auto;
       height: 10px;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(22, 27, 34, 0.8);
     }
     .timer > i {
       display: block;

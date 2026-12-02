@@ -1,13 +1,7 @@
 .boxplot-compare {
-  --accent: #086566;
-  --tint: #dcf4ef;
-  --canvas: #edf5f4;
-  --line: #bdd3d3;
-  --board: #102e39;
-  --board-ink: #f2fbfc;
   --first-class: #7bead6;
   --second-class: #ffce83;
-  --measure: #f2fbfc;
+  --measure: #f0f6fc;
 }
 
 .boxplot-compare .board .grid-line { stroke: #d3eef01d; stroke-width: 1; }
@@ -61,7 +55,7 @@
   font-weight: 700;
   line-height: 1.55;
 }
-.boxplot-compare .answer-review [data-correct="false"] { color: #883610; }
+.boxplot-compare .answer-review [data-correct="false"] { color: #f87171; }
 .boxplot-compare .replays:empty { display: none; }
 .boxplot-compare .replays button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); }
 .boxplot-compare .study .replays { margin-bottom: .8rem; }

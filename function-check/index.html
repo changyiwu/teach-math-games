@@ -8,18 +8,18 @@
   <meta name="description" content="螢幕出一張對應表、箭頭圖、函數圖形、式子或生活情境，限時內判斷 y 是不是 x 的函數；挑戰難度再分一次函數、常數函數。">
   <style>
     :root {
-      --bg: #0b1020;
-      --bg-2: #141b34;
-      --panel: rgba(20, 27, 52, 0.82);
-      --card: rgba(30, 41, 72, 0.9);
-      --line: rgba(148, 163, 184, 0.25);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-2: #fbbf24;
-      --win: #22c55e;
-      --lose: #ef4444;
-      --cyan: #22d3ee;
+      --bg: #0d1117;
+      --bg-2: #161b22;
+      --panel: rgba(22, 27, 34, 0.92);
+      --card: #161b22;
+      --line: rgba(240, 246, 252, 0.12);
+      --text: #f0f6fc;
+      --muted: #b1bac4;
+      --accent: #38bdf8;
+      --accent-2: #7dd3fc;
+      --win: #3fb950;
+      --lose: #f85149;
+      --cyan: #38bdf8;
       --violet: #a78bfa;
       --grey: #cbd5e1;
     }
@@ -29,9 +29,9 @@
     html, body { margin: 0; height: 100%; }
 
     body {
-      background: radial-gradient(ellipse at 50% 20%, var(--bg-2), var(--bg) 70%) fixed;
+      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
       color: var(--text);
-      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       -webkit-tap-highlight-color: transparent;
       overflow: hidden;
     }
@@ -56,7 +56,7 @@
       gap: 12px;
       padding: 10px 18px;
       border-bottom: 1px solid var(--line);
-      background: rgba(11, 16, 32, 0.55);
+      background: rgba(13, 17, 23, 0.88);
       backdrop-filter: blur(6px);
     }
 
@@ -81,7 +81,7 @@
 
     .icon-btn {
       border: 1px solid var(--line);
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(22, 27, 34, 0.6);
       color: var(--text);
       border-radius: 10px;
       width: 40px;
@@ -148,7 +148,7 @@
       height: 34px;
       border-radius: 50%;
       border: 1px solid var(--line);
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(22, 27, 34, 0.6);
       color: var(--text);
       font-size: 1.1rem;
       cursor: pointer;
@@ -205,13 +205,13 @@
       border: 1px solid var(--line);
       border-bottom-width: 2px;
       border-radius: 6px;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(22, 27, 34, 0.6);
       font-family: inherit;
       font-size: 0.85em;
     }
 
     /* ── 作答畫面 ───────────────────────────── */
-    .timer { flex: 0 0 auto; height: 10px; background: rgba(15, 23, 42, 0.8); }
+    .timer { flex: 0 0 auto; height: 10px; background: rgba(22, 27, 34, 0.8); }
     .timer > i {
       display: block;
       height: 100%;
@@ -282,7 +282,7 @@
       min-width: 1.7em;
     }
     .tbl th { color: var(--accent-2); background: rgba(245, 158, 11, 0.08); }
-    .tbl td { background: rgba(15, 23, 42, 0.45); }
+    .tbl td { background: rgba(22, 27, 34, 0.45); }
     .tbl td.odd { color: #fecaca; background: rgba(239, 68, 68, 0.28); }
     .tbl td.same { color: #bbf7d0; background: rgba(34, 197, 94, 0.18); }
 
@@ -304,7 +304,7 @@
     .g-badpt { fill: var(--lose); stroke: #fff; stroke-width: 1.5; }
     .g-okpt { fill: var(--win); stroke: #fff; stroke-width: 1.5; }
 
-    .a-oval { fill: rgba(15, 23, 42, 0.55); stroke: var(--line); stroke-width: 2; }
+    .a-oval { fill: rgba(22, 27, 34, 0.55); stroke: var(--line); stroke-width: 2; }
     .a-num { fill: var(--text); font-size: 22px; font-weight: 700; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     .a-head { fill: var(--accent-2); font-size: 22px; font-style: italic; }
     .a-line { stroke: var(--cyan); stroke-width: 2.4; fill: none; }

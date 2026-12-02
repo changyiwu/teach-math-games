@@ -8,16 +8,16 @@
   <meta name="description" content="11² 到 20²、15²、25²…105²，以及 2¹ 到 2¹⁰ 的次方表。">
   <style>
     :root {
-      --bg: #0b1020;
-      --bg-2: #141b34;
-      --panel: rgba(20, 27, 52, 0.85);
-      --card: rgba(30, 41, 72, 0.9);
-      --line: rgba(148, 163, 184, 0.25);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-2: #fbbf24;
-      --cyan: #22d3ee;
+      --bg: #0d1117;
+      --bg-2: #161b22;
+      --panel: rgba(22, 27, 34, 0.92);
+      --card: #161b22;
+      --line: rgba(240, 246, 252, 0.12);
+      --text: #f0f6fc;
+      --muted: #b1bac4;
+      --accent: #38bdf8;
+      --accent-2: #7dd3fc;
+      --cyan: #38bdf8;
     }
 
     * { box-sizing: border-box; }
@@ -25,9 +25,9 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(ellipse at 50% 0%, var(--bg-2), var(--bg) 70%) fixed;
+      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
       color: var(--text);
-      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       line-height: 1.6;
       -webkit-tap-highlight-color: transparent;
     }
@@ -71,12 +71,12 @@
     }
 
     .btn:hover { border-color: var(--cyan); }
-    .btn[aria-pressed="true"] { background: var(--cyan); color: #04222a; border-color: var(--cyan); }
+    .btn[aria-pressed="true"] { background: var(--cyan); color: #08111b; border-color: var(--cyan); }
 
     .btn-play {
       border: 0;
       background: linear-gradient(180deg, var(--accent-2), var(--accent));
-      color: #1f1300;
+      color: #08111b;
     }
 
     h1 {
@@ -86,7 +86,7 @@
       font-size: clamp(2rem, min(7vw, 6vh), 4rem);
       font-weight: 900;
       letter-spacing: 0.06em;
-      background: linear-gradient(180deg, #fff7d6, var(--accent-2) 55%, var(--accent));
+      background: linear-gradient(180deg, #ffffff, var(--accent-2) 55%, var(--accent));
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;

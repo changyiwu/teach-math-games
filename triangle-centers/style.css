@@ -1,9 +1,4 @@
 .triangle-centers {
-  --accent: #17564c;
-  --tint: #ddf2e8;
-  --canvas: #ecf4f0;
-  --board: #142e30;
-  --board-ink: #f1faf5;
   --construction: #66e7cf;
   --measure: #ffd481;
 }
@@ -41,7 +36,7 @@
 .answer-review li { padding: .35rem .55rem; border-inline-start: 3px solid var(--line); background: var(--canvas); line-height: 1.5; }
 .answer-review li + li { margin-top: .25rem; }
 .answer-review [data-correct="true"] { border-inline-start-color: var(--accent); }
-.answer-review [data-correct="false"] { border-inline-start-color: #9b380b; }
+.answer-review [data-correct="false"] { border-inline-start-color: #f87171; }
 
 .triangle-centers .study table { width: 100%; border-collapse: collapse; margin-block: .75rem; }
 .triangle-centers .study :is(th, td) { border: 1px solid var(--line); padding: .45rem; text-align: start; }

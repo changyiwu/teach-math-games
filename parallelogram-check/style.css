@@ -1,13 +1,14 @@
 :root {
   color-scheme: dark;
-  --bg: #0b1521;
-  --surface: #132436;
-  --line: #30475c;
-  --text: #edf8ff;
-  --muted: #adc3d2;
-  --mint: #6ee7d2;
-  --amber: #ffc277;
-  --warning: #ffb49f;
+  --bg: #0d1117;
+  --surface: #161b22;
+  --elevated: #21262d;
+  --line: rgba(240, 246, 252, 0.12);
+  --text: #f0f6fc;
+  --muted: #b1bac4;
+  --mint: #38bdf8;
+  --amber: #fbbf24;
+  --warning: #f87171;
 }
 
 * { box-sizing: border-box; }
@@ -17,8 +18,8 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
-  background: radial-gradient(ellipse at 30% 0%, #172d43 0%, var(--bg) 68%);
-  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+  background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
   line-height: 1.55;
 }
 
@@ -54,7 +55,7 @@ a { color: var(--mint); }
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #14283c;
+  background: var(--elevated);
   padding: 7px 13px;
 }
 
@@ -70,7 +71,7 @@ a { color: var(--mint); }
 
 .quiet:hover, .mode-group button:hover, select:hover { border-color: var(--mint); }
 .quiet[aria-pressed="true"], .mode-group button[aria-pressed="true"] {
-  background: #163b42;
+  background: rgba(56, 189, 248, 0.14);
   border-color: var(--mint);
   color: var(--mint);
 }
@@ -79,10 +80,10 @@ a { color: var(--mint); }
   background: var(--mint);
   border-color: transparent;
   padding-inline: 18px;
-  color: #0b2729;
+  color: #08111b;
   font-weight: 800;
 }
-.primary:hover { background: #a9f8e9; }
+.primary:hover { background: #7dd3fc; }
 
 .menu {
   display: grid;
@@ -109,16 +110,16 @@ h1 { font-size: clamp(2.3rem, 6vw, 5.25rem); line-height: 1.08; letter-spacing: 
   margin: 0;
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 18px;
-  background-color: #112131;
+  border-radius: 16px;
+  background-color: #0b0f15;
   overflow: hidden;
 }
 
 canvas {
   display: block;
   width: 100%;
-  background-image: linear-gradient(#2540547a 1px, transparent 1px),
-    linear-gradient(90deg, #2540547a 1px, transparent 1px);
+  background-image: linear-gradient(rgba(240, 246, 252, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240, 246, 252, 0.06) 1px, transparent 1px);
   background-position: center;
   background-size: 24px 24px;
 }
@@ -180,8 +181,8 @@ canvas {
 }
 
 .choice { min-height: 62px; font-size: clamp(1.28rem, 3.25vw, 2.15rem); font-weight: 800; }
-.choice[data-answer="yes"] { border-color: #488c86; background: #153a40; color: var(--mint); }
-.choice[data-answer="no"] { border-color: #a47851; background: #3d2d24; color: var(--amber); }
+.choice[data-answer="yes"] { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); color: var(--mint); }
+.choice[data-answer="no"] { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.10); color: var(--amber); }
 .choice:hover { border-color: currentColor; }
 
 .revealed .conditions { font-size: clamp(1.1rem, 2.5vw, 1.52rem); }

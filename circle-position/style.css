@@ -1,10 +1,3 @@
-.circle-position {
-  --accent: #185b9d;
-  --tint: #e4f1ff;
-  --board: #102744;
-  --board-ink: #edf7ff;
-}
-
 .circle-position .board svg {
   background-image: radial-gradient(circle, #b4d8fa42 1px, transparent 1.3px);
   background-size: 18px 18px;
