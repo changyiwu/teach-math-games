@@ -7,6 +7,8 @@
   <title>相似證據配對 - 國中數學遊戲場</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../assets/game-effects.css">
+  <script src="../assets/game-effects.js" defer></script>
   <script src="questions.js" defer></script>
   <script src="diagram.js" defer></script>
   <script src="game.js" defer></script>
@@ -52,10 +54,7 @@
       <section id="round" class="round" aria-labelledby="prompt" hidden>
         <div class="round-info">
           <p id="progress"></p>
-          <div id="timer" class="timer" role="timer" aria-label="剩餘時間" hidden>
-            <div class="track" aria-hidden="true"><div id="bar"></div></div>
-            <span id="seconds"></span>
-          </div>
+          <div id="timer" class="timer" hidden></div>
         </div>
         <div class="round-heading">
           <h2 id="prompt" tabindex="-1">哪些邊或角互相對應？</h2>

@@ -7,6 +7,8 @@
   <title>三角形合得起來嗎？ - 國中數學遊戲場</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../assets/game-effects.css">
+  <script src="../assets/game-effects.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
@@ -83,10 +85,7 @@
         <div class="question-panel">
           <div class="round-top">
             <span id="topic" class="topic"></span>
-            <div id="timer" class="timer" role="timer" aria-label="剩餘時間">
-              <span id="count"></span>
-              <div class="track" aria-hidden="true"><div id="bar"></div></div>
-            </div>
+            <div id="timer" class="timer"></div>
           </div>
           <h2 id="prompt" tabindex="-1"></h2>
           <p id="context" class="context"></p>

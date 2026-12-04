@@ -6,6 +6,7 @@
   <title>消去闖關 - 國中數學遊戲場</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="一步一步解二元一次聯立方程式：每次從四個操作（加減消去、乘倍數、代入）裡挑一個，限時內解出 x、y。">
+  <link rel="stylesheet" href="../assets/game-effects.css">
   <style>
     :root {
       --bg: #0d1117;
@@ -632,6 +633,7 @@
     </div>
   </div>
 
+<script src="../assets/game-effects.js"></script>
 <script>
 (() => {
   'use strict';
@@ -1544,33 +1546,8 @@
   }
 
   /* ── 音效 ───────────────────────────── */
-  let ac = null;
-  function audio() {
-    if (muted) return null;
-    if (!ac) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      ac = new Ctx();
-    }
-    if (ac.state === 'suspended') ac.resume();
-    return ac;
-  }
-  function tone(freq, dur, when = 0, type = 'sine', vol = 0.16) {
-    const c = audio();
-    if (!c) return;
-    const t0 = c.currentTime + when;
-    const osc = c.createOscillator(), g = c.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g).connect(c.destination);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
-  }
-  const sfxOk = () => { tone(660, 0.12, 0); tone(880, 0.12, 0.09); tone(1320, 0.26, 0.18); };
-  const sfxNg = () => { tone(300, 0.18, 0, 'square', 0.1); tone(190, 0.32, 0.14, 'square', 0.1); };
+  const { prepareAudio, tone } = gameEffects;
+  const updateCountdown = gameEffects.countdown($('count'));
   const sfxStep = () => { tone(587, 0.08, 0, 'triangle', 0.12); tone(784, 0.12, 0.06, 'triangle', 0.12); };
   const sfxDetour = () => tone(440, 0.16, 0, 'triangle', 0.12);
   const sfxTick = () => tone(1000, 0.05, 0, 'triangle', 0.07);
@@ -1583,7 +1560,10 @@
   const optBtns = Array.from(document.querySelectorAll('.opt'));
   const board = $('board');
 
-  function setView(v) { document.body.dataset.view = v; }
+  function setView(v) {
+    if (v === 'menu') gameEffects.stopAnswer();
+    document.body.dataset.view = v;
+  }
 
   function paintScore() {
     $('m-correct').textContent = $('p-correct').textContent = correct;
@@ -1669,6 +1649,7 @@
 
   /* ── 出題 ───────────────────────────── */
   function startQuestion() {
+    gameEffects.stopAnswer();
     const p = nextProblem();
     cur = Object.assign(p, { st: p.st0, steps: 0, wrongs: 0, detours: 0, hist: [] });
     board.innerHTML = '';
@@ -1694,16 +1675,15 @@
     const step = () => {
       const left = Math.max(0, deadline - performance.now());
       $('bar').style.transform = `scaleX(${left / total})`;
-      const sec = Math.ceil(left / 1000);
+      const sec = updateCountdown(left, total);
       if (sec !== lastTick) {
         lastTick = sec;
-        $('count').textContent = sec;
         if (sec <= 3 && sec > 0) { document.body.classList.add('urgent'); sfxTick(); }
       }
       if (left <= 0) { finish(false); return; }
       raf = requestAnimationFrame(step);
     };
-    raf = requestAnimationFrame(step);
+    step();
   }
 
   function choose(i) {
@@ -1722,7 +1702,7 @@
       btn.classList.add('is-wrong');
       btn.disabled = true;
       showFb('✗ ' + mv.why, 'bad');
-      sfxNg();
+      gameEffects.answer(false);
       fitBoard();
       busy = true;
       setTimeout(() => { busy = false; }, 300);
@@ -1749,7 +1729,7 @@
       cancelAnimationFrame(raf);
       document.body.classList.remove('urgent');
       optBtns.forEach(b => { b.disabled = true; });
-      sfxOk();
+      gameEffects.answer(true);
       setTimeout(() => finish(true), 1100);
       return;
     }
@@ -1830,14 +1810,14 @@
     }
     $('sol-check').innerHTML = checkHTML(cur);
 
-    if (win) { if (streak >= 3) sfxUp(); } else { sfxNg(); }
+    if (win) { if (streak >= 3) sfxUp(); } else { gameEffects.answer(false); }
     setView('result');
     v.scrollTop = 0;
     $('next').focus({ preventScroll: true });
   }
 
   /* ── 事件 ───────────────────────────── */
-  $('start').addEventListener('click', () => { audio(); startQuestion(); });
+  $('start').addEventListener('click', () => { prepareAudio(); startQuestion(); });
   $('next').addEventListener('click', startQuestion);
   $('back').addEventListener('click', () => {
     cancelAnimationFrame(raf);
@@ -1866,6 +1846,7 @@
 
   [$('mute'), $('mute2')].forEach(b => b.addEventListener('click', () => {
     muted = !muted;
+    gameEffects.setMuted(muted);
     store('elim-muted', muted ? '1' : '0');
     paintMute();
   }));
@@ -1880,7 +1861,7 @@
       if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); startQuestion(); }
       else if (e.key === 'Escape') { e.preventDefault(); setView('menu'); }
     } else if (view === 'menu') {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); audio(); startQuestion(); }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); prepareAudio(); startQuestion(); }
     }
   });
 
@@ -1969,6 +1950,8 @@
   paintScore();
   paintLevel();
   paintMute();
+  gameEffects.setMuted(muted);
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
 })();
 </script>
 </body>

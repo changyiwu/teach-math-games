@@ -6,6 +6,7 @@
   <title>是不是函數快判 - 國中數學遊戲場</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="螢幕出一張對應表、箭頭圖、函數圖形、式子或生活情境，限時內判斷 y 是不是 x 的函數；挑戰難度再分一次函數、常數函數。">
+  <link rel="stylesheet" href="../assets/game-effects.css">
   <style>
     :root {
       --bg: #0d1117;
@@ -585,6 +586,7 @@
     </div>
   </div>
 
+<script src="../assets/game-effects.js"></script>
 <script>
 (() => {
   'use strict';
@@ -1328,33 +1330,8 @@
   }
 
   /* ── 音效 ───────────────────────────── */
-  let ac = null;
-  function audio() {
-    if (muted) return null;
-    if (!ac) {
-      const C = window.AudioContext || window.webkitAudioContext;
-      if (!C) return null;
-      ac = new C();
-    }
-    if (ac.state === 'suspended') ac.resume();
-    return ac;
-  }
-  function tone(freq, dur, when = 0, wave = 'sine', vol = 0.16) {
-    const c = audio();
-    if (!c) return;
-    const t0 = c.currentTime + when;
-    const osc = c.createOscillator(), g = c.createGain();
-    osc.type = wave;
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g).connect(c.destination);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
-  }
-  const sfxOk = () => { tone(660, 0.12, 0); tone(880, 0.12, 0.09); tone(1320, 0.26, 0.18); };
-  const sfxNg = () => { tone(300, 0.18, 0, 'square', 0.1); tone(190, 0.32, 0.14, 'square', 0.1); };
+  const { prepareAudio, tone } = gameEffects;
+  const updateCountdown = gameEffects.countdown($('count'));
   const sfxTick = () => tone(1000, 0.05, 0, 'triangle', 0.07);
   const sfxUp = () => tone(520, 0.08, 0, 'triangle', 0.1);
 
@@ -1383,7 +1360,10 @@
   let correct = 0, total = 0, streak = 0;
   let cur = null, deadline = 0, raf = 0, lastTick = -1, locked = true, curLimit = 12;
 
-  function setView(v) { document.body.dataset.view = v; }
+  function setView(v) {
+    if (v === 'menu') gameEffects.stopAnswer();
+    document.body.dataset.view = v;
+  }
 
   function paintScore() {
     $('m-correct').textContent = $('p-correct').textContent = correct;
@@ -1424,6 +1404,7 @@
 
   /* ── 出題 ───────────────────────────── */
   function showQuestion(q, lim) {
+    gameEffects.stopAnswer();
     cur = q;
     curLimit = lim;
     paintButtons(q.diff);
@@ -1444,16 +1425,15 @@
     const step = () => {
       const left = Math.max(0, deadline - performance.now());
       $('bar').style.transform = `scaleX(${left / (curLimit * 1000)})`;
-      const sec = Math.ceil(left / 1000);
+      const sec = updateCountdown(left, curLimit * 1000);
       if (sec !== lastTick) {
         lastTick = sec;
-        $('count').textContent = sec;
         if (sec <= 3 && sec > 0) { document.body.classList.add('urgent'); sfxTick(); }
       }
       if (left <= 0) { judge(null); return; }
       raf = requestAnimationFrame(step);
     };
-    raf = requestAnimationFrame(step);
+    step();
   }
 
   /* ── 判定 ───────────────────────────── */
@@ -1484,14 +1464,15 @@
     $('sol-picked').textContent = (!timeout && !win) ? `你選的是「${ANS_NAME[answer]}」` : '';
     $('sol-why').innerHTML = cur.why;
 
-    if (win) { sfxOk(); if (streak >= 3) sfxUp(); } else { sfxNg(); }
+    gameEffects.answer(win);
+    if (win && streak >= 3) sfxUp();
     setView('result');
     v.scrollTop = 0;
     $('next').focus({ preventScroll: true });
   }
 
   /* ── 事件 ───────────────────────────── */
-  $('start').addEventListener('click', () => { audio(); startQuestion(); });
+  $('start').addEventListener('click', () => { prepareAudio(); startQuestion(); });
   $('next').addEventListener('click', startQuestion);
   $('back').addEventListener('click', () => {
     cancelAnimationFrame(raf);
@@ -1526,6 +1507,7 @@
 
   [$('mute'), $('mute2')].forEach(b => b.addEventListener('click', () => {
     muted = !muted;
+    gameEffects.setMuted(muted);
     store.set('fc-muted', muted ? '1' : '0');
     paintMute();
   }));
@@ -1544,7 +1526,7 @@
     } else if (view === 'menu') {
       if (e.key === ' ' || e.key === 'Enter') {
         if (document.activeElement && document.activeElement.closest('button, a') && document.activeElement !== $('start')) return;
-        e.preventDefault(); audio(); startQuestion();
+        e.preventDefault(); prepareAudio(); startQuestion();
       }
     }
   });
@@ -1691,6 +1673,8 @@
 
   paintSettings();
   paintMute();
+  gameEffects.setMuted(muted);
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
   paintScore();
   paintButtons(diff);
 })();

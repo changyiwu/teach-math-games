@@ -3,7 +3,8 @@ const modeButtons = [...document.querySelectorAll("[data-mode]")];
 const diagramButtons = [...document.querySelectorAll("[data-diagram]")];
 const settingsKey = "para-check-settings";
 const limits = [0, 15, 25, 40, 60];
-const settings = { mode: "basic", limit: 0, sound: false };
+const updateCountdown = gameEffects.countdown($("timer"), 5);
+const settings = { mode: "basic", limit: 0, sound: true };
 const counterexampleNames = {
   trapezoid: "等腰梯形",
   scaleneTrapezoid: "梯形",
@@ -19,13 +20,12 @@ let correct = 0;
 let attempted = 0;
 let deadline = 0;
 let timerFrame = 0;
-let audioContext;
 
 try {
   const saved = JSON.parse(localStorage.getItem(settingsKey));
   if (saved?.mode === "basic" || saved?.mode === "challenge") settings.mode = saved.mode;
   if (limits.includes(saved?.limit)) settings.limit = saved.limit;
-  settings.sound = saved?.sound === true;
+  if (typeof saved?.sound === "boolean") settings.sound = saved.sound;
 } catch {
   // 封鎖本機儲存時仍可以遊玩。
 }
@@ -43,33 +43,6 @@ function renderSettings() {
   $("limit").value = settings.limit;
   $("sound").textContent = settings.sound ? "音效開" : "音效關";
   $("sound").setAttribute("aria-pressed", settings.sound);
-}
-
-function prepareSound() {
-  if (!settings.sound) return;
-  const AudioEngine = window.AudioContext || window.webkitAudioContext;
-  if (!AudioEngine) return;
-  try {
-    audioContext ??= new AudioEngine();
-    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
-  } catch {
-    // 裝置不提供音效時不影響作答。
-  }
-}
-
-function playSound(right) {
-  if (!settings.sound || audioContext?.state !== "running") return;
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  const now = audioContext.currentTime;
-  oscillator.frequency.setValueAtTime(right ? 523 : 294, now);
-  oscillator.frequency.setValueAtTime(right ? 784 : 220, now + 0.09);
-  gain.gain.setValueAtTime(0.075, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-  oscillator.start(now);
-  oscillator.stop(now + 0.24);
 }
 
 function mathText(element, value) {
@@ -99,9 +72,7 @@ function stopTimer() {
 }
 
 function showTime(remaining) {
-  $("seconds").textContent = Math.ceil(remaining / 1000) + " 秒";
-  $("bar").style.transform = "scaleX(" + remaining / (settings.limit * 1000) + ")";
-  $("timer").classList.toggle("urgent", remaining <= 5000);
+  updateCountdown(remaining, settings.limit * 1000);
 }
 
 function tick(now) {
@@ -112,6 +83,7 @@ function tick(now) {
 }
 
 function newQuestion() {
+  gameEffects.stopAnswer();
   stopTimer();
   if (deck.length === 0) refillDeck();
   current = deck.shift();
@@ -181,7 +153,7 @@ function answer(choice) {
   $("next").hidden = false;
   showDiagram("given");
   $("verdict").focus({ preventScroll: true });
-  playSound(right);
+  gameEffects.answer(right);
 }
 
 modeButtons.forEach(button => button.addEventListener("click", () => {
@@ -195,12 +167,13 @@ $("limit").addEventListener("change", event => {
 });
 $("sound").addEventListener("click", () => {
   settings.sound = !settings.sound;
+  gameEffects.setMuted(!settings.sound);
   renderSettings();
   saveSettings();
-  prepareSound();
+  gameEffects.prepareAudio();
 });
 $("start").addEventListener("click", () => {
-  prepareSound();
+  gameEffects.prepareAudio();
   deck = [];
   $("menu").hidden = true;
   $("round").hidden = false;
@@ -208,6 +181,7 @@ $("start").addEventListener("click", () => {
   newQuestion();
 });
 $("leave").addEventListener("click", () => {
+  gameEffects.stopAnswer();
   stopTimer();
   $("round").hidden = true;
   $("menu").hidden = false;
@@ -224,3 +198,6 @@ const paintDemo = () => drawQuadrilateral(demo, shapes.parallelogram, questionBa
 new ResizeObserver(paintDemo).observe(demo);
 new ResizeObserver(paintDiagram).observe($("diagram"));
 renderSettings();
+
+gameEffects.setMuted(!settings.sound);
+gameEffects.opening($("title").textContent, $("start"));

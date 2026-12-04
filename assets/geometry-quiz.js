@@ -82,7 +82,7 @@ const geometryQuiz = (() => {
       <section id="round" aria-labelledby="prompt" hidden>
         <div class="round-top">
           <span id="progress"></span>
-          <div id="timer" class="timer" hidden><progress id="clock" aria-label="剩餘時間"></progress><span id="seconds"></span></div>
+          <div id="timer" class="timer" hidden></div>
           <button id="back" class="quiet" type="button">回難度選單</button>
         </div>
         <h1 id="prompt" tabindex="-1"></h1>
@@ -116,6 +116,7 @@ const geometryQuiz = (() => {
 
     const get = (id) => document.getElementById(id);
     const limit = get('limit');
+    const updateCountdown = gameEffects.countdown(get('timer'));
     const firstMode = Object.keys(config.modes)[0];
     let settings = {};
     try { settings = JSON.parse(localStorage.getItem(config.storage)) ?? {}; } catch { /* Settings are optional. */ }
@@ -161,6 +162,7 @@ const geometryQuiz = (() => {
       state = 'review';
       clearInterval(timer);
       const correct = !expired && groups.every((group, index) => selected[index] === group.answer);
+      gameEffects.answer(correct);
       correctCount += Number(correct);
       expiredCount += Number(expired);
       get('detail').hidden = true;
@@ -190,6 +192,7 @@ const geometryQuiz = (() => {
     }
 
     function openQuestion() {
+      gameEffects.stopAnswer();
       viewed?.dispose();
       clearInterval(timer);
       state = 'playing';
@@ -239,20 +242,19 @@ const geometryQuiz = (() => {
       get('timer').hidden = seconds === 0;
       deadline = seconds ? performance.now() + seconds * 1000 : 0;
       if (seconds) {
-        get('clock').max = seconds;
         const update = () => {
-          const remaining = Math.max(0, (deadline - performance.now()) / 1000);
-          get('clock').value = remaining;
-          get('seconds').textContent = `${Math.ceil(remaining)} 秒`;
+          const remaining = Math.max(0, deadline - performance.now());
+          updateCountdown(remaining, seconds * 1000);
           if (!remaining) answer(true);
         };
-        update();
         timer = setInterval(update, 80);
+        update();
       }
       get('prompt').focus({ preventScroll: true });
     }
 
     function startRound() {
+      gameEffects.prepareAudio();
       const mode = save();
       deck = shuffle(config.modes[mode].questions);
       index = correctCount = expiredCount = 0;
@@ -261,6 +263,7 @@ const geometryQuiz = (() => {
     }
 
     function openMenu() {
+      gameEffects.stopAnswer();
       clearInterval(timer);
       viewed?.dispose();
       state = 'menu';
@@ -289,6 +292,8 @@ const geometryQuiz = (() => {
     for (const radio of radios) radio.addEventListener('change', save);
     limit.addEventListener('change', save);
     config.drawDemo(get('demo'));
+    gameEffects.addSoundToggle(document.querySelector('.topbar'), `${config.storage}-muted`);
+    gameEffects.opening(get('title').textContent, get('start'));
   }
 
   return { start, svg, line, label, animate, shuffle, add, subtract, scale, length, unit, bounds };

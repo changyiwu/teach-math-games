@@ -162,12 +162,13 @@ function arcAt(points, index) {
 const el = id => document.getElementById(id);
 const ui = Object.fromEntries([
   "menu", "round", "score", "correct", "attempted", "mute", "limit", "start", "mode-hint",
-  "diagram", "legend", "experiment", "hinge", "fit", "topic", "timer", "count", "bar",
+  "diagram", "legend", "experiment", "hinge", "fit", "topic", "timer",
   "prompt", "context", "choices", "verdict", "explanation", "rule", "detail", "observed",
   "leave", "submit", "next",
 ].map(id => [id, el(id)]));
 const modes = [...document.querySelectorAll("[data-mode]")];
-const settings = { mode: "basic", limit: 25, muted: true };
+const updateCountdown = gameEffects.countdown(ui.timer, 5);
+const settings = { mode: "basic", limit: 25, muted: false };
 
 try {
   const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
@@ -189,7 +190,6 @@ let timerId;
 let deadline;
 let correct = 0;
 let attempted = 0;
-let audioContext;
 
 function saveSettings() {
   try {
@@ -206,31 +206,6 @@ function paintSettings() {
   ui.mute.textContent = settings.muted ? "音效關" : "音效開";
   ui.mute.setAttribute("aria-label", "音效");
   ui.mute.setAttribute("aria-pressed", !settings.muted);
-}
-
-function prepareAudio() {
-  if (settings.muted) return;
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  if (!Audio) return;
-  audioContext ??= new Audio();
-  if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
-}
-
-function playSound(success) {
-  if (settings.muted || audioContext?.state !== "running") return;
-  const start = audioContext.currentTime;
-  const notes = success ? [523, 659, 784] : [392, 311];
-  notes.forEach((pitch, index) => {
-    const time = start + index * 0.095;
-    const tone = audioContext.createOscillator();
-    const volume = audioContext.createGain();
-    tone.frequency.value = pitch;
-    volume.gain.setValueAtTime(0.09, time);
-    volume.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
-    tone.connect(volume).connect(audioContext.destination);
-    tone.start(time);
-    tone.stop(time + 0.15);
-  });
 }
 
 function svg(contents, description) {
@@ -366,15 +341,12 @@ function stopTimer() {
 
 function updateTimer() {
   const remaining = Math.max(0, deadline - performance.now());
-  const seconds = Math.ceil(remaining / 1000);
-  const text = `${seconds} 秒`;
-  if (ui.count.textContent !== text) ui.count.textContent = text;
-  ui.bar.style.transform = `scaleX(${remaining / (settings.limit * 1000)})`;
-  ui.timer.classList.toggle("urgent", seconds <= 5);
+  updateCountdown(remaining, settings.limit * 1000);
   if (remaining === 0) judge(true);
 }
 
 function startRound() {
+  gameEffects.stopAnswer();
   stopTimer();
   const previous = question;
   const make = settings.mode === "basic" ? makeClosureQuestion : makeOrderQuestion;
@@ -469,7 +441,7 @@ function judge(timedOut = false) {
     showOrderSolution();
   }
   paintChoices();
-  playSound(success);
+  gameEffects.answer(success);
   ui.verdict.tabIndex = -1;
   ui.verdict.focus({ preventScroll: true });
 }
@@ -508,18 +480,20 @@ ui.limit.addEventListener("change", () => {
 
 ui.mute.addEventListener("click", () => {
   settings.muted = !settings.muted;
-  prepareAudio();
+  gameEffects.setMuted(settings.muted);
+  gameEffects.prepareAudio();
   saveSettings();
   paintSettings();
 });
 
 ui.start.addEventListener("click", () => {
-  prepareAudio();
+  gameEffects.prepareAudio();
   startRound();
 });
 ui.next.addEventListener("click", startRound);
 ui.submit.addEventListener("click", () => judge());
 ui.leave.addEventListener("click", () => {
+  gameEffects.stopAnswer();
   stopTimer();
   phase = "menu";
   ui.round.hidden = true;
@@ -555,3 +529,6 @@ ui.diagram.addEventListener("pointermove", event => {
 ui.diagram.addEventListener("lostpointercapture", () => { drag = null; });
 
 paintSettings();
+
+gameEffects.setMuted(settings.muted);
+gameEffects.opening(el("title").textContent, ui.start);

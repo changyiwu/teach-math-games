@@ -129,12 +129,6 @@ canvas {
 
 .round { max-width: 1120px; margin: 0 auto; padding-top: 14px; }
 .round-header { min-height: 32px; margin-bottom: 10px; color: var(--muted); justify-content: space-between; }
-.timer { display: flex; align-items: center; gap: 10px; min-width: min(50%, 260px); font-variant-numeric: tabular-nums; }
-.timer span { min-width: 3.25em; text-align: right; }
-.track { height: 6px; flex: 1; border-radius: 10px; background: var(--line); overflow: hidden; }
-#bar { height: 100%; background: var(--mint); transform-origin: left center; }
-.timer.urgent #bar { background: var(--amber); }
-.timer.urgent span { color: var(--amber); }
 
 .round-layout { margin-inline: auto; max-width: 740px; }
 .round-layout.revealed {

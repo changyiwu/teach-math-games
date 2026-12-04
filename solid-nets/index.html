@@ -8,6 +8,8 @@
   <link rel="icon" href="../header-logo.svg">
   <link rel="stylesheet" href="../assets/geometry-quiz.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../assets/game-effects.css">
+  <script src="../assets/game-effects.js" defer></script>
   <script src="../assets/geometry-quiz.js" defer></script>
   <script src="folding.js" defer></script>
   <script src="questions.js" defer></script>
@@ -50,7 +52,7 @@
     <section id="round" aria-labelledby="prompt" hidden>
       <div class="round-top">
         <span id="progress"></span>
-        <div id="timer" class="timer" hidden><progress id="clock" aria-label="剩餘時間"></progress><span id="seconds"></span></div>
+        <div id="timer" class="timer" hidden></div>
         <button id="back" class="quiet" type="button">回難度選單</button>
       </div>
       <h1 id="prompt" tabindex="-1">哪些紙型摺得起來？</h1>

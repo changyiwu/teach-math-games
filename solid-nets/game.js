@@ -4,6 +4,7 @@
   const limit = get('limit');
   const modes = ['basic', 'challenge'];
   const storageKey = 'solid-nets-settings';
+  const updateCountdown = gameEffects.countdown(get('timer'));
   const modeInput = (mode) => document.querySelector(`input[name="mode"][value="${mode}"]`);
   const labels = ['A', 'B', 'C'];
   let settings;
@@ -39,6 +40,7 @@
   }
 
   function menu() {
+    gameEffects.stopAnswer();
     clearInterval(timer);
     cancelAnimation();
     preview.draw(0, false);
@@ -47,6 +49,7 @@
   }
 
   function start() {
+    gameEffects.prepareAudio();
     const mode = document.querySelector('input[name="mode"]:checked').value;
     try { localStorage.setItem(storageKey, JSON.stringify({ mode, limit: limit.value })); } catch { /* Play without storage. */ }
     deck = shuffle(netQuestions[mode]);
@@ -86,6 +89,7 @@
       return;
     }
 
+    gameEffects.stopAnswer();
     question = deck[index];
     cards = shuffle(question.options).map(makeCard);
     state = 'playing';
@@ -107,16 +111,14 @@
     deadline = seconds > 0 ? performance.now() + seconds * 1000 : 0;
     get('timer').hidden = !deadline;
     if (deadline) {
-      get('clock').max = seconds;
       timer = setInterval(tick, 100);
       tick();
     }
   }
 
   function tick() {
-    const remaining = Math.max(0, deadline - performance.now()) / 1000;
-    get('clock').value = remaining;
-    get('seconds').textContent = `${Math.ceil(remaining)} 秒`;
+    const remaining = Math.max(0, deadline - performance.now());
+    updateCountdown(remaining, Number(limit.value) * 1000);
     if (!remaining) answer(true);
   }
 
@@ -135,6 +137,7 @@
     clearInterval(timer);
     state = 'review';
     const correct = !expired && cards.every(({ net, input }) => net.correct === input.checked);
+    gameEffects.answer(correct);
     const solution = cards.filter(({ net }) => net.correct);
     correctCount += Number(correct);
     expiredCount += Number(expired);
@@ -181,4 +184,6 @@
   get('retry').addEventListener('click', start);
   get('back').addEventListener('click', menu);
   get('settings').addEventListener('click', menu);
+  gameEffects.addSoundToggle(document.querySelector('.topbar'), `${storageKey}-muted`);
+  gameEffects.opening(get('title').textContent, get('start'));
 })();

@@ -3,7 +3,8 @@ const modeButtons = [...document.querySelectorAll("[data-mode]")];
 const ruleButtons = [...document.querySelectorAll("[data-rule]")];
 const settingsKey = "similarity-match-settings";
 const limits = [0, 15, 25, 40, 60];
-const settings = { mode: "basic", limit: 0, sound: false };
+const updateCountdown = gameEffects.countdown($("timer"), 5);
+const settings = { mode: "basic", limit: 0, sound: true };
 const leftNames = ["A", "B", "C"];
 const rightOrders = ["FDE", "EDF", "DFE", "EFD", "FED"];
 
@@ -18,14 +19,13 @@ let choice;
 let revealed = false;
 let deadline = 0;
 let timerFrame = 0;
-let audioContext;
 let score;
 
 try {
   const saved = JSON.parse(localStorage.getItem(settingsKey));
   if (saved?.mode === "challenge") settings.mode = saved.mode;
   if (limits.includes(saved?.limit)) settings.limit = saved.limit;
-  settings.sound = saved?.sound === true;
+  if (typeof saved?.sound === "boolean") settings.sound = saved.sound;
 } catch {
   // 停用本機儲存時仍可使用頁面內的設定。
 }
@@ -42,32 +42,6 @@ function saveSettings() {
   $("sound").textContent = settings.sound ? "音效開" : "音效關";
 }
 
-function prepareSound() {
-  const AudioEngine = window.AudioContext || window.webkitAudioContext;
-  if (!settings.sound || !AudioEngine) return;
-  try {
-    audioContext ??= new AudioEngine();
-    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
-  } catch {
-    // 音訊裝置不可用時仍可遊玩。
-  }
-}
-
-function playSound(right) {
-  if (!settings.sound || audioContext?.state !== "running") return;
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  const now = audioContext.currentTime;
-  oscillator.frequency.setValueAtTime(right ? 520 : 345, now);
-  oscillator.frequency.setValueAtTime(right ? 785 : 265, now + 0.1);
-  gain.gain.setValueAtTime(0.08, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-  oscillator.start(now);
-  oscillator.stop(now + 0.25);
-}
-
 function stopTimer() {
   cancelAnimationFrame(timerFrame);
   timerFrame = 0;
@@ -77,9 +51,7 @@ function stopTimer() {
 
 function tick(now) {
   const remaining = Math.max(0, deadline - now);
-  $("seconds").textContent = Math.ceil(remaining / 1000) + " 秒";
-  $("bar").style.transform = "scaleX(" + remaining / (settings.limit * 1000) + ")";
-  $("timer").classList.toggle("urgent", remaining <= 5000);
+  updateCountdown(remaining, settings.limit * 1000);
   if (remaining === 0) submit(true);
   else timerFrame = requestAnimationFrame(tick);
 }
@@ -89,7 +61,7 @@ function showSection(active) {
 }
 
 function start() {
-  prepareSound();
+  gameEffects.prepareAudio();
   deck = similarityBank[settings.mode].map((item, index) => ({ item, index }));
   for (let tail = deck.length - 1; tail > 0; tail--) {
     const other = Math.floor(Math.random() * (tail + 1));
@@ -102,6 +74,7 @@ function start() {
 }
 
 function showQuestion() {
+  gameEffects.stopAnswer();
   stopTimer();
   const { item, index } = deck[questionIndex];
   question = item;
@@ -248,7 +221,7 @@ function submit(timedOut = false) {
   score.pairs += pairScore;
   score.totalPairs += question.keys.length;
   showSolution(timedOut, pairScore, ruleRight, right);
-  playSound(right);
+  gameEffects.answer(right);
 }
 
 modeButtons.forEach(button => button.addEventListener("click", () => {
@@ -261,8 +234,9 @@ $("limit").addEventListener("change", event => {
 });
 $("sound").addEventListener("click", () => {
   settings.sound = !settings.sound;
+  gameEffects.setMuted(!settings.sound);
   saveSettings();
-  prepareSound();
+  gameEffects.prepareAudio();
 });
 ruleButtons.forEach(button => button.addEventListener("click", () => {
   choice = button.dataset.rule;
@@ -284,6 +258,7 @@ $("next").addEventListener("click", () => {
 });
 for (const id of ["leave", "settings"]) {
   $(id).addEventListener("click", () => {
+    gameEffects.stopAnswer();
     stopTimer();
     showSection("menu");
     $("title").focus();
@@ -294,3 +269,6 @@ const demo = similarityBank.basic[0];
 renderTriangle($("demo-left"), demo.points[0], leftNames, demo.keys, { rotation: 0 })({ a0: 1, a1: 2 });
 renderTriangle($("demo-right"), demo.points[1], [...rightOrders[0]], demo.keys, { rotation: 108, mirror: true })({ a0: 1, a1: 2 });
 saveSettings();
+
+gameEffects.setMuted(!settings.sound);
+gameEffects.opening($("title").textContent, $("start"));

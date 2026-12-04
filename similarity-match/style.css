@@ -125,11 +125,6 @@ a { color: inherit; }
 
 .round { padding: 7px 0 18px; }
 .round-info { justify-content: space-between; min-height: 26px; color: var(--green); font-weight: 750; }
-.timer { display: flex; align-items: center; gap: 9px; min-width: min(36%, 180px); font-variant-numeric: tabular-nums; }
-.track { flex: 1; height: 6px; border-radius: 4px; overflow: hidden; background: var(--elevated); }
-#bar { height: 100%; background: var(--green); transform-origin: left; }
-.urgent { color: #f87171; }
-.urgent #bar { background: currentColor; }
 .round-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 16px; padding: 4px 0 9px; }
 .round-heading h2 { font-size: clamp(1.36rem, 3.1vw, 2rem); letter-spacing: -.035em; }
 .round-heading p { color: var(--muted); }

@@ -129,8 +129,6 @@ button:disabled { opacity: .44; cursor: default; }
 
 .round-top { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .8rem; color: var(--muted); font-weight: 700; }
 .round-top .quiet { margin-left: auto; }
-.timer { display: flex; align-items: center; gap: .35rem; font-variant-numeric: tabular-nums; }
-.timer progress { width: clamp(2rem, 11vw, 8rem); height: .7rem; accent-color: var(--accent); }
 #prompt { margin-block: .65rem .85rem; font-size: clamp(1.4rem, 3.2vw, 2.25rem); }
 .answer-panel { padding: clamp(.85rem, 2vw, 1.3rem); }
 .answer-panel p { color: var(--muted); line-height: 1.6; }
