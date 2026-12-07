@@ -7,6 +7,13 @@
 
 國中數學課堂小遊戲合集，靜態網站，供智慧白板與學生手機操作。從 [teach-math-web](https://changyiwu.github.io/teach-math-web/) 的 `games/` 拆出獨立維護；教學網側欄以外部連結指向本站各遊戲。
 
+本專案有兩個方向，規則分開：
+
+| 方向 | 做什麼 | 玩法 | 存放與發佈 |
+|---|---|---|---|
+| 一、遊戲大廳 | 逐款手工設計的單元遊戲 | 一台裝置、全班觀戰 | 根目錄子資料夾＋大廳卡片，隨本站 Pages 發佈 |
+| 二、教材速成小遊戲 | `minigames` 技能：依教材「一重點一遊戲」，通用題型批次產生 | 學生用自己的手機掃 QR 作答 | 只放 `output/`，需要時另開 repo 發佈，不進大廳 |
+
 ## 關鍵時程
 
 ## 目標與路線圖
@@ -14,6 +21,7 @@
 - [x] 階段一：從 teach-math-web 搬出「次方大挑戰」，建立遊戲大廳首頁
 - [x] 階段二：部署 GitHub Pages，教學網側欄改連到本站（側欄卡片指向大廳首頁）
 - [ ] 階段三：陸續新增其他數學遊戲
+- [x] 從 teach-math-exam 移入 `minigames` 技能，成為方向二「教材速成小遊戲」
 
 ## 資料夾結構
 
@@ -51,10 +59,13 @@
 | `solid-nets/` | 這張紙摺得起來嗎？（3 下 3-1）：`index.html` 遊戲本體、`learn.html` 展開圖小抄，設定前綴 `solid-nets-` |
 | `assets/game-effects.*` | 共用開場動畫、答題音效與圓環倒數 |
 | `assets/geometry-quiz.*` | 幾何與圖形類遊戲的共用答題介面與 SVG 工具 |
-| `output/` | 產出物（不進 git） |
+| `.agents/skills/minigames/` | 方向二技能：`SKILL.md`、`references/`（題型模板、內嵌離線 QR 產生器、gh 發佈流程） |
+| `output/` | 產出物（不進 git）；方向二每次產出放 `output/小遊戲-{單元}-{版本}/` |
 
 ## 專案專屬規則
 
+- **技能路由**：使用者要「把教材做成小遊戲」「教材轉互動測驗」「做可分享的 QR 測驗網頁」時，先讀 `.agents/skills/minigames/SKILL.md` 再照做（Claude Code 不會自動載入 `.agents/skills/`；其他 Agent 沒自動觸發時也照此）。技能只放本專案，不裝到全域。
+- **兩個方向不混用**：以下大廳規則（子資料夾、卡片、課本範圍、`localStorage` 前綴、一台裝置）只約束方向一；方向二照 `minigames/SKILL.md`（完全離線、不用任何 CDN、內嵌 QR）。速成遊戲要升級成大廳遊戲時，照方向一規則重新設計，不直接搬檔。
 - **一款遊戲一個子資料夾**（英文 kebab-case），入口為該資料夾的 `index.html`；新增遊戲後要在大廳 `index.html` 對應冊別的 `<section id="book-N">` 內補一張卡片（該冊原本是「敬請期待」就換成 `.grid`），並視需要在 teach-math-web 的 `tools-sidebar.js` 加連結。
 - 純靜態 HTML／CSS／JS，不需建置步驟；外部函式庫只用固定版本的 CDN。
 - 遊戲頁的「回遊戲大廳」連結用相對路徑 `../index.html`，favicon 用 `../header-logo.svg`。
