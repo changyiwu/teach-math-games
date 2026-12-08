@@ -1044,6 +1044,8 @@
     v.classList.toggle('ok', win);
     v.classList.toggle('ng', !win);
     $('verdict-text').textContent = timeout ? '時間到！' : (win ? '答對了！' : '答錯了');
+    const usedSec = gameEffects.elapsed(curLimit, deadline);
+    gameEffects.showElapsed($('verdict-text'), win ? usedSec : null);
     $('sol-pic').innerHTML = isoSvg(cur.S, cur.type === 'dir' ? 'all' : 'front');
 
     let why = cur.why;
@@ -1210,7 +1212,7 @@
   paintLevel();
   paintMute();
   gameEffects.setMuted(muted);
-  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'), 'solid');
   paintScore();
 })();
 </script>

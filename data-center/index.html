@@ -1089,6 +1089,8 @@
     v.classList.toggle('ok', win);
     v.classList.toggle('ng', !win);
     $('verdict-text').textContent = timeout ? '時間到！' : (win ? '答對了！' : '答錯了');
+    const usedSec = gameEffects.elapsed(curLimit, deadline);
+    gameEffects.showElapsed($('verdict-text'), win ? usedSec : null);
 
     $('sol-q').innerHTML = `<div class="ctx">${cur.ctx}</div>` + cur.solHtml;
     $('sol-ans').textContent = `答案：${optLabel(cur.ans)}`;
@@ -1210,7 +1212,7 @@
   paintLevel();
   paintMute();
   gameEffects.setMuted(muted);
-  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'), 'stats');
   paintScore();
 })();
 </script>

@@ -1455,6 +1455,8 @@
     v.classList.toggle('ok', win);
     v.classList.toggle('ng', !win);
     $('verdict-text').textContent = timeout ? '時間到！' : (win ? '答對了！' : '答錯了');
+    const usedSec = gameEffects.elapsed(curLimit, deadline);
+    gameEffects.showElapsed($('verdict-text'), win ? usedSec : null);
 
     $('sol-q').innerHTML = cur.solHtml;
     document.querySelector('.solution').classList.toggle('fig', cur.key !== 'scene' && cur.key !== 'formula');
@@ -1674,7 +1676,7 @@
   paintSettings();
   paintMute();
   gameEffects.setMuted(muted);
-  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'), 'graph');
   paintScore();
   paintButtons(diff);
 })();

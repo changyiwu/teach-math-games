@@ -131,6 +131,7 @@ function showDiagram(step) {
 function answer(choice) {
   if (answered) return;
   if (deadline && performance.now() >= deadline) choice = null;
+  const usedSec = gameEffects.elapsed(settings.limit, deadline);
   stopTimer();
   answered = true;
   const sufficient = Boolean(current.rule);
@@ -142,6 +143,7 @@ function answer(choice) {
   $("verdict").dataset.result = right ? "correct" : "review";
   const outcome = choice === null ? "時間到" : right ? "答對了" : "再看一下";
   $("verdict").textContent = outcome + " · " + (sufficient ? "一定是" : "不一定");
+  gameEffects.showElapsed($("verdict"), right ? usedSec : null);
   $("reason-title").textContent = sufficient ? current.rule : "反例｜" + counterexampleNames[current.counterexample];
   mathText($("reason"), current.reason);
   $("timer").hidden = true;
@@ -200,4 +202,4 @@ new ResizeObserver(paintDiagram).observe($("diagram"));
 renderSettings();
 
 gameEffects.setMuted(!settings.sound);
-gameEffects.opening($("title").textContent, $("start"));
+gameEffects.opening($("title").textContent, $("start"), "geometry");

@@ -1084,6 +1084,8 @@
     res.classList.toggle('ok', win);
     res.classList.toggle('ng', !win);
     $('res-title').textContent = timeout ? '時間到！' : (win ? '答對了！' : '點錯了');
+    const usedSec = gameEffects.elapsed(limit(), deadline);
+    gameEffects.showElapsed($('res-title'), win ? usedSec : null);
     $('res-ask').innerHTML = cur.html.replace(/<br>/g, ' ');
     let why = '';
     if (!win && pick) {
@@ -1268,7 +1270,7 @@
   paintLevel();
   paintMute();
   gameEffects.setMuted(muted);
-  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'), 'graph');
   paintScore();
 })();
 </script>

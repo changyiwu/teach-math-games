@@ -258,6 +258,7 @@ const triangleCongruence = (() => {
 if (typeof document !== 'undefined') {
   geometryQuiz.start({
     title: '三角形能疊合嗎？',
+    openingTheme: 'geometry',
     unit: '第4冊・第3章 三角形的基本性質・第3節 三角形的全等性質',
     storage: 'triangle-congruence-settings',
     intro: '根據邊和角的記號選出全等依據。答完看兩個三角形如何疊合，或看看符合相同條件的反例。',

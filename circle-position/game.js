@@ -154,6 +154,7 @@
 
   start({
     title: '會碰到圓嗎？',
+    openingTheme: 'circle',
     unit: '第5冊・第2章 圓・第1節 點、直線與圓之間的位置關係',
     intro: '先用距離與半徑判斷點或直線的位置，答完看圖形移動，再數數交點。',
     storage: 'circle-position-settings',

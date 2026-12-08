@@ -172,6 +172,7 @@
 
   start({
     title: '哪一班比較集中？',
+    openingTheme: 'stats',
     unit: '第6冊・第2章 統計與機率・第1節 資料的分析',
     intro: '看兩班的盒狀圖，判斷哪一班的分數跨得更廣，或哪一班的中間一半更集中。',
     storage: 'boxplot-compare-settings',

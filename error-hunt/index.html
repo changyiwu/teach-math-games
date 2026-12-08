@@ -1325,6 +1325,8 @@
     v.classList.toggle('ok', win);
     v.classList.toggle('ng', !win);
     $('verdict-text').textContent = q.timeout ? '時間到！' : (win ? '答對了！' : '答錯了');
+    const usedSec = gameEffects.elapsed(curLimit, deadline);
+    gameEffects.showElapsed($('verdict-text'), win ? usedSec : null);
     const chip = $('sol-chip');
     chip.classList.toggle('ng', q.bad >= 0);
     chip.textContent = q.bad < 0 ? '✔ 整份解法都對' : `✘ 從${lineNo(q.bad)}開始錯`;
@@ -1436,7 +1438,7 @@
   paintSettings();
   paintMute();
   gameEffects.setMuted(muted);
-  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'), 'algebra');
   paintScore();
 })();
 </script>

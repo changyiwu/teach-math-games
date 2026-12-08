@@ -135,6 +135,7 @@
     expired ||= deadline > 0 && performance.now() >= deadline;
     if (!expired && cards.every(({ input }) => !input.checked)) return;
     clearInterval(timer);
+    const usedSec = gameEffects.elapsed(Number(limit.value), deadline);
     state = 'review';
     const correct = !expired && cards.every(({ net, input }) => net.correct === input.checked);
     gameEffects.answer(correct);
@@ -153,6 +154,7 @@
     get('answer-actions').hidden = true;
     get('feedback').dataset.correct = correct;
     get('verdict').textContent = correct ? '答對了！' : expired ? '時間到' : '看看哪些紙型能摺合';
+    gameEffects.showElapsed(get('verdict'), correct ? usedSec : null);
     get('explanation').textContent = `${solution.map(({ letter }) => letter).join('、')} 能摺成${question.solid.name}。`;
     get('compare').hidden = solution.length < 2;
     get('compare').setAttribute('aria-pressed', 'false');
@@ -185,5 +187,5 @@
   get('back').addEventListener('click', menu);
   get('settings').addEventListener('click', menu);
   gameEffects.addSoundToggle(document.querySelector('.topbar'), `${storageKey}-muted`);
-  gameEffects.opening(get('title').textContent, get('start'));
+  gameEffects.opening(get('title').textContent, get('start'), 'solid');
 })();

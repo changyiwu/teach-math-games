@@ -161,6 +161,7 @@ const geometryQuiz = (() => {
       if (!expired && selected.includes(undefined)) return;
       state = 'review';
       clearInterval(timer);
+      const usedSec = gameEffects.elapsed(Number(limit.value), deadline);
       const correct = !expired && groups.every((group, index) => selected[index] === group.answer);
       gameEffects.answer(correct);
       correctCount += Number(correct);
@@ -170,6 +171,7 @@ const geometryQuiz = (() => {
       get('feedback').hidden = false;
       get('feedback').dataset.correct = correct;
       get('verdict').textContent = correct ? '答對了！' : expired ? '時間到' : '再看一次這題';
+      gameEffects.showElapsed(get('verdict'), correct ? usedSec : null);
       const review = get('answer-review');
       review.hidden = !question.groups;
       if (question.groups) {
@@ -293,7 +295,7 @@ const geometryQuiz = (() => {
     limit.addEventListener('change', save);
     config.drawDemo(get('demo'));
     gameEffects.addSoundToggle(document.querySelector('.topbar'), `${config.storage}-muted`);
-    gameEffects.opening(get('title').textContent, get('start'));
+    gameEffects.opening(get('title').textContent, get('start'), config.openingTheme);
   }
 
   return { start, svg, line, label, animate, shuffle, add, subtract, scale, length, unit, bounds };

@@ -362,6 +362,7 @@ function startRound() {
   ui.menu.hidden = true;
   ui.round.hidden = false;
   ui.verdict.hidden = true;
+  gameEffects.showElapsed(ui.verdict, null);
   ui.explanation.hidden = true;
   ui.observed.hidden = true;
   ui.experiment.hidden = true;
@@ -417,6 +418,7 @@ function showOrderSolution() {
 function judge(timedOut = false) {
   if (phase !== "play" || (!timedOut && selected === null)) return;
   timedOut ||= deadline !== null && performance.now() >= deadline;
+  const usedSec = gameEffects.elapsed(settings.limit, deadline);
   stopTimer();
   const success = !timedOut && selected === question.correct;
   phase = "result";
@@ -428,6 +430,7 @@ function judge(timedOut = false) {
   ui.verdict.textContent = success ? "答對了！" : timedOut ? "時間到" : `答錯了，正解是 ${optionText(question.correct)}`;
   ui.verdict.classList.toggle("miss", !success);
   ui.verdict.hidden = false;
+  gameEffects.showElapsed(ui.verdict, success ? usedSec : null);
   ui.explanation.hidden = false;
   ui.submit.hidden = true;
   ui.next.hidden = false;
@@ -531,4 +534,4 @@ ui.diagram.addEventListener("lostpointercapture", () => { drag = null; });
 paintSettings();
 
 gameEffects.setMuted(settings.muted);
-gameEffects.opening(el("title").textContent, ui.start);
+gameEffects.opening(el("title").textContent, ui.start, "geometry");

@@ -129,10 +129,10 @@
 
     /* 標題從畫面外重重砸下來，之後金光流動 */
     .intro.show-title .intro-title span {
-      animation: titleSlam 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) forwards, goldFlow 2.4s linear 0.6s infinite;
+      animation: titleSlam 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) forwards, goldFlow 2.1s linear 0.55s infinite;
     }
 
-    .intro.show-title .intro-title span:nth-child(2) { animation-delay: 0.22s, 0.82s; }
+    .intro.show-title .intro-title span:nth-child(2) { animation-delay: 0.16s, 0.71s; }
 
     @keyframes titleSlam {
       0% { opacity: 0; transform: scale(4) rotate(-6deg); filter: blur(18px); }
@@ -730,7 +730,7 @@
       const saved = parseInt(localStorage.getItem('power-challenge-limit'), 10);
       if (saved >= LIMIT_MIN && saved <= LIMIT_MAX) LIMIT = saved;
     } catch (e) { /* 無痕模式等讀不到就用預設 */ }
-    const INTRO_SECONDS = 7;
+    const INTRO_SECONDS = 4.5;
 
     const $ = id => document.getElementById(id);
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -862,21 +862,29 @@
         brass(784, at + 0.96, 1.1, 0.13);
         [523, 659, 784, 1047].forEach(f => tone(f, at + 0.96, 1.5, 'triangle', 0.07));
       },
+      introFanfare(at) {
+        brass(392, at, 0.12);
+        brass(523, at + 0.12, 0.12);
+        brass(659, at + 0.24, 0.12);
+        brass(784, at + 0.36, 0.22);
+        brass(659, at + 0.6, 0.12);
+        brass(784, at + 0.74, 0.85, 0.13);
+        [523, 659, 784, 1047].forEach(f => tone(f, at + 0.74, 1.1, 'triangle', 0.07));
+      },
       intro() {
         // 開場音效另走 introBus，按「跳過」時整條淡出
         const prev = out;
         sfx.introBus = actx.createGain();
         sfx.introBus.connect(master);
         out = sfx.introBus;
-        sfx.whoosh(0.1);
-        sfx.whoosh(0.7);
-        sfx.whoosh(1.3);
-        sfx.roll(1.8, 1.2);
-        sfx.boom(3.0);
-        sfx.crash(3.0);
-        sfx.fanfare(3.1);
-        sfx.sparkle(3.2, 2.6, 20);
-        sfx.cheer(3.1, 3);
+        sfx.whoosh(0.05);
+        sfx.whoosh(0.55);
+        sfx.roll(0.95, 0.85);
+        sfx.boom(1.8);
+        sfx.crash(1.8);
+        sfx.introFanfare(1.88);
+        sfx.sparkle(1.95, 1.8, 16);
+        sfx.cheer(1.9, 2.0);
         out = prev;
       },
       stopIntro() {
@@ -976,7 +984,7 @@
           target: new THREE.Vector3(Math.cos(a) * R, Math.sin(a * 3) * 1.2, Math.sin(a) * R),
           start: new THREE.Vector3((Math.random() - 0.5) * 90, (Math.random() - 0.5) * 60, -90 - Math.random() * 60),
           spin: new THREE.Vector3(Math.random() + 0.3, Math.random() + 0.3, Math.random() * 0.5),
-          delay: Math.random() * 0.5
+          delay: Math.random() * 0.3
         };
         mesh.position.copy(mesh.userData.start);
         group.add(mesh);
@@ -1023,7 +1031,7 @@
 
         cubes.forEach((m, i) => {
           const u = m.userData;
-          const p = Math.min(Math.max((elapsed - u.delay) / 2.4, 0), 1);
+          const p = Math.min(Math.max((elapsed - u.delay) / 1.45, 0), 1);
           m.position.lerpVectors(u.start, u.target, ease(p));
 
           // 挑戰成功：方塊輪流彈跳，像在歡呼
@@ -1039,7 +1047,7 @@
         });
 
         // 開場時鏡頭從遠處推近
-        const camP = ease(Math.min(Math.max(elapsed, 0) / 3, 1));
+        const camP = ease(Math.min(Math.max(elapsed, 0) / 1.8, 1));
         group.position.z = -20 * (1 - camP);
         group.rotation.y += dt * (0.22 + boost * 1.5);
 
@@ -1303,20 +1311,20 @@
       }
 
       scene3d.startIntro();
-      introAfter(1900, () => rays(INTRO_SECONDS - 1.9));
-      introAfter(3000, () => {
+      introAfter(1050, () => rays(INTRO_SECONDS - 1.05));
+      introAfter(1800, () => {
         intro.classList.add('show-title');
         flash('white');
         const cx = window.innerWidth / 2;
         const cy = window.innerHeight / 2;
         shockwave(cx, cy, 'rgba(255, 247, 214, 0.9)', 1.4);
-        introAfter(150, () => shockwave(cx, cy, 'rgba(251, 191, 36, 0.8)', 1));
+        introAfter(140, () => shockwave(cx, cy, 'rgba(251, 191, 36, 0.8)', 1));
         scene3d.pulse();
       });
-      [3300, 3800, 4300, 4800, 5300, 5800].forEach(t => introAfter(t, () => {
+      [2050, 2500, 2950, 3400].forEach(t => introAfter(t, () => {
         firework(window.innerWidth * rand(0.12, 0.88), window.innerHeight * rand(0.12, 0.5));
       }));
-      introAfter(4200, starRain);
+      introAfter(2600, starRain);
       introAfter(INTRO_SECONDS * 1000, endIntro);
     }
 

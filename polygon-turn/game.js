@@ -213,6 +213,7 @@ const polygonTurn = (() => {
 if (typeof document !== 'undefined') {
   geometryQuiz.start({
     title: '轉彎一圈',
+    openingTheme: 'geometry',
     unit: '第4冊・第3章 三角形的基本性質・第1節 三角形與多邊形的內角與外角',
     storage: 'polygon-turn-settings',
     intro: '算出小車該轉幾度，或從每次轉彎的角度找出邊數。答完就沿著路線走一圈。',

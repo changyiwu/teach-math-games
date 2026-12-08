@@ -760,6 +760,8 @@
     v.classList.toggle('ok', win);
     v.classList.toggle('ng', !win);
     $('verdict-text').textContent = timeout ? '時間到！' : (win ? '答對了！' : '答錯了');
+    const usedSec = gameEffects.elapsed(curLimit, deadline);
+    gameEffects.showElapsed($('verdict-text'), win ? usedSec : null);
 
     // 結果圖：畫在最後確定的那一層，標出 √N 真正的位置
     const ladder = fullLadder(q);
@@ -892,7 +894,7 @@
   paintLevel();
   paintMute();
   gameEffects.setMuted(muted);
-  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'), 'number');
   paintScore();
 })();
 </script>

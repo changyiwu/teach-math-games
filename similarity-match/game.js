@@ -211,6 +211,7 @@ function showSolution(timedOut, pairScore, ruleRight, right) {
 function submit(timedOut = false) {
   if (revealed) return;
   if (deadline && performance.now() >= deadline) timedOut = true;
+  const usedSec = gameEffects.elapsed(settings.limit, deadline);
   stopTimer();
   revealed = true;
   const pairScore = pairs.filter(([left, right]) => left === right).length;
@@ -221,6 +222,7 @@ function submit(timedOut = false) {
   score.pairs += pairScore;
   score.totalPairs += question.keys.length;
   showSolution(timedOut, pairScore, ruleRight, right);
+  gameEffects.showElapsed($("verdict"), right ? usedSec : null);
   gameEffects.answer(right);
 }
 
@@ -271,4 +273,4 @@ renderTriangle($("demo-right"), demo.points[1], [...rightOrders[0]], demo.keys, 
 saveSettings();
 
 gameEffects.setMuted(!settings.sound);
-gameEffects.opening($("title").textContent, $("start"));
+gameEffects.opening($("title").textContent, $("start"), "geometry");

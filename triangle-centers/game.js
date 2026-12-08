@@ -65,6 +65,7 @@
 
   geometryQuiz.start({
     title: '三心定位站',
+    openingTheme: 'circle',
     unit: '第5冊・第3章 幾何與證明・<wbr><span class="unit-lesson">第2節 三角形的外心、內心與重心</span>',
     intro: '選出要畫的線，再猜交點的位置。答完看三條線交在哪裡，核對外心、內心和重心的性質。',
     storage: 'triangle-centers-settings',

@@ -963,6 +963,8 @@
     v.classList.toggle('ok', win);
     v.classList.toggle('ng', !win);
     $('verdict-text').textContent = timeout ? '時間到！' : (win ? '答對了！' : (q.bad ? '點錯點了' : '答錯了'));
+    const usedSec = gameEffects.elapsed(curLimit, deadline);
+    gameEffects.showElapsed($('verdict-text'), win ? usedSec : null);
     $('sol-ans').textContent = `答案：${answerText(q)}`;
     $('sol-chart').innerHTML = chartSVG(q, { labels: true, sel: q.need, bad: q.bad || null });
     let why = solveWhy(q);
@@ -1138,7 +1140,7 @@
   paintMenu();
   paintMute();
   gameEffects.setMuted(muted);
-  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'), 'stats');
   paintScore();
 })();
 </script>

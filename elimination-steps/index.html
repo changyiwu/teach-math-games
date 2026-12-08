@@ -1727,6 +1727,7 @@
     if (solved) {
       locked = true;
       cancelAnimationFrame(raf);
+      cur.elapsedSec = gameEffects.elapsed(limits[level], deadline);
       document.body.classList.remove('urgent');
       optBtns.forEach(b => { b.disabled = true; });
       gameEffects.answer(true);
@@ -1784,6 +1785,7 @@
     v.classList.toggle('ok', win);
     v.classList.toggle('ng', !win);
     $('verdict-text').textContent = !win ? '時間到！' : perfect ? '🌟 完美過關！' : '過關！';
+    gameEffects.showElapsed($('verdict-text'), win ? cur.elapsedSec : null);
     $('sol-tag').textContent = LEVELS[cur.level].name;
 
     if (win) {
@@ -1951,7 +1953,7 @@
   paintLevel();
   paintMute();
   gameEffects.setMuted(muted);
-  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'));
+  gameEffects.opening(document.querySelector('h1.title').textContent, $('start'), 'algebra');
 })();
 </script>
 </body>

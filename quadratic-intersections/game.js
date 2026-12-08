@@ -153,6 +153,7 @@
 
   start({
     title: '會碰到 x 軸幾次？',
+    openingTheme: 'graph',
     unit: '第6冊・第1章 二次函數・第1節 二次函數的圖形與最大值、最小值',
     intro: '看函數式，猜拋物線與 x 軸有幾個交點。選好再送出，看看圖形怎麼回答。',
     storage: 'quadratic-intersections-settings',
