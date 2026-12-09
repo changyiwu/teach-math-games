@@ -12,4 +12,5 @@ handoff.md
 output/
 
 # 本機預覽設定
-.claude/
+.claude/*
+!.claude/skills/
