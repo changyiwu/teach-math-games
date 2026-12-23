@@ -94,7 +94,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: safe center;
       gap: 18px;
       padding: 20px 16px 32px;
       text-align: center;
@@ -541,6 +541,16 @@
       .opt .key { width: 1.6em; height: 1.6em; }
       .play-body { padding: 10px 12px 12px; }
       .keys { display: none; }
+    }
+
+    /* 矮螢幕（筆電、投影機）：壓縮選單，讓標題和開始鈕同時看得到 */
+    @media (max-height: 760px) and (min-width: 700px) {
+      .menu-body { gap: 10px; padding: 12px 16px 16px; }
+      h1.title { font-size: clamp(2rem, 7vw, 3.2rem); }
+      .hint { max-width: 60ch; font-size: 1.05rem; }
+      .demo { font-size: 1.25rem; line-height: 1.4; }
+      .demo small { font-size: 0.7em; }
+      .big-btn { padding: 14px 40px; }
     }
 
     @media (max-height: 560px) {
