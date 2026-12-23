@@ -196,19 +196,25 @@
       outline: none;
     }
 
-    .card .icon {
-      display: grid;
-      place-items: center;
-      width: 52px;
-      height: 52px;
-      border: 1px solid rgba(var(--book-rgb), 0.28);
-      border-radius: 14px;
-      background: rgba(var(--book-rgb), 0.12);
-      font-size: 1.65rem;
-      line-height: 1;
+    .card .thumb {
+      display: block;
+      width: calc(100% + 44px);
+      height: auto;
+      margin: -22px -22px 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 15px 15px 0 0;
+      background: linear-gradient(180deg, rgba(var(--book-rgb), 0.13), rgba(var(--book-rgb), 0.03)), #11161d;
     }
     .card h2 { margin: 14px 0 6px; font-size: 1.24rem; font-weight: 700; color: var(--text); }
-    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .card p {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
     .card .unit {
       margin: 14px 0 0;
       padding: 8px 12px;
@@ -234,17 +240,54 @@
     }
 
     /* ── 冊別導航列 ── */
-    .book-nav {
-      position: sticky;
-      top: 58px;
-      z-index: 20;
-      margin: 0 0 32px;
-      padding: 8px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      box-shadow: var(--inset);
+    .finder { position: sticky; top: 58px; z-index: 20; display: flex; gap: 8px; margin: 0 0 16px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--inset); }
+    .book-nav { order: 1; flex: 1 1 auto; min-width: 0; }
+    .search { order: 2; flex: 0 0 250px; position: relative; display: flex; }
+    .search svg { position: absolute; left: 13px; top: 50%; width: 18px; height: 18px; margin-top: -9px; fill: none; stroke: var(--subtle); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+    .search input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 12px 0 40px;
+      border: 1px solid var(--line-hover);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem;
     }
+    .search input::placeholder { color: var(--subtle); }
+    .search input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+    @media (max-width: 960px) {
+      /* 窄螢幕只讓冊別列黏在上方，搜尋框留在原位 */
+      .finder { display: contents; }
+      .search { margin-bottom: 10px; }
+      .book-nav { position: sticky; top: 58px; z-index: 20; margin: 0 0 16px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--inset); }
+    }
+
+    .chapters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+    .chapters button, .no-match button {
+      min-height: 42px;
+      padding: 6px 16px;
+      border: 1px solid var(--line-hover);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chapters button:hover, .no-match button:hover { color: var(--text); border-color: var(--book); }
+    .chapters button[aria-pressed="true"] { border-color: var(--book); background: rgba(var(--book-rgb), 0.18); color: var(--text); }
+    .chapters button:focus-visible, .no-match button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 600px) {
+      .chapters { flex-wrap: nowrap; margin-right: -20px; padding-right: 20px; overflow-x: auto; scrollbar-width: none; }
+      .chapters::-webkit-scrollbar { display: none; }
+      .chapters button { flex: 0 0 auto; }
+    }
+    .no-match { padding: 40px 20px; border: 1px dashed var(--line-hover); border-radius: 14px; text-align: center; color: var(--muted); }
+    .no-match p { margin: 0 0 14px; }
+    [hidden] { display: none !important; }
 
     .book-nav ul {
       display: flex;
@@ -285,9 +328,9 @@
       color: var(--text);
     }
     .book-nav a.active small { color: var(--book-2); }
-    .book-nav a.empty { opacity: 0.45; }
+    .book-nav a:not([data-book]) { --book-rgb: 240, 246, 252; --book-2: var(--muted); }
 
-    .book { scroll-margin-top: 136px; margin-bottom: 44px; }
+    .book { scroll-margin-top: 200px; margin-bottom: 44px; }
     .book-title {
       display: flex;
       align-items: baseline;
@@ -355,24 +398,33 @@
       </svg>
     </header>
 
-    <nav class="book-nav" aria-label="依冊別瀏覽">
-      <ul>
-        <li><a href="#book-1" data-book="1">第1冊<small>七上</small></a></li>
-        <li><a href="#book-2" data-book="2">第2冊<small>七下</small></a></li>
-        <li><a href="#book-3" data-book="3">第3冊<small>八上</small></a></li>
-        <li><a href="#book-4" data-book="4">第4冊<small>八下</small></a></li>
-        <li><a href="#book-5" data-book="5">第5冊<small>九上</small></a></li>
-        <li><a href="#book-6" data-book="6">第6冊<small>九下</small></a></li>
-      </ul>
-    </nav>
+    <div class="finder">
+      <div class="search" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        <input type="search" id="q" placeholder="找單元或遊戲，如：根號" aria-label="搜尋遊戲或單元" autocomplete="off">
+      </div>
+      <nav class="book-nav" aria-label="依冊別瀏覽">
+        <ul>
+          <li><a href="#all" class="active" aria-current="true">全部<small>27 款</small></a></li>
+          <li><a href="#book-1" data-book="1">第1冊<small>七上</small></a></li>
+          <li><a href="#book-2" data-book="2">第2冊<small>七下</small></a></li>
+          <li><a href="#book-3" data-book="3">第3冊<small>八上</small></a></li>
+          <li><a href="#book-4" data-book="4">第4冊<small>八下</small></a></li>
+          <li><a href="#book-5" data-book="5">第5冊<small>九上</small></a></li>
+          <li><a href="#book-6" data-book="6">第6冊<small>九下</small></a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="chapters" id="chapters" role="group" aria-label="依章篩選" hidden></div>
 
     <main>
-      <!-- 新遊戲：在專案根目錄新增子資料夾後，於對應冊別的 .grid 內複製一張卡片 -->
+      <!-- 新遊戲：在專案根目錄新增子資料夾後，於對應冊別的 .grid 內複製一張卡片；
+           縮圖是該資料夾的 thumb.svg（320 × 160），冊別與章的篩選由卡片的課本範圍自動產生 -->
       <section class="book" id="book-1" data-book="1">
         <h2 class="book-title">第1冊 <small>七上</small></h2>
         <div class="grid">
           <a class="card" href="power-challenge/">
-            <div class="icon" aria-hidden="true">⚡</div>
+            <img class="thumb" src="power-challenge/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>次方大挑戰</h2>
             <p>隨機挑一題次方，限時內答出來就挑戰成功！</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第1冊・第1章 整數的運算</dd><dd>第4節 指數記法與科學記號</dd></dl>
@@ -380,7 +432,7 @@
           </a>
 
           <a class="card" href="exponent-rules/">
-            <div class="icon" aria-hidden="true">⚖️</div>
+            <img class="thumb" src="exponent-rules/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>指數律對錯快判</h2>
             <p>螢幕出一個式子，限時內判斷它對還是錯，答錯立刻看正解。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第1冊・第2章 分數的運算</dd><dd>第4節 指數律</dd></dl>
@@ -388,7 +440,7 @@
           </a>
 
           <a class="card" href="equation-steps/">
-            <div class="icon" aria-hidden="true">🪜</div>
+            <img class="thumb" src="equation-steps/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>移項闖關</h2>
             <p>一步一步解方程式：每次挑一個操作，用最少步數走到 x = □。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第1冊・第3章 一元一次方程式</dd><dd>第2節 一元一次方程式</dd></dl>
@@ -401,7 +453,7 @@
         <h2 class="book-title">第2冊 <small>七下</small></h2>
         <div class="grid">
           <a class="card" href="expression-simplify/">
-            <div class="icon" aria-hidden="true">🧹</div>
+            <img class="thumb" src="expression-simplify/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>化簡對錯快判</h2>
             <p>二元一次式化簡完對不對？限時內判斷，答錯立刻看錯在哪一步。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第2冊・第1章 二元一次聯立方程式</dd><dd>第1節 二元一次方程式</dd></dl>
@@ -409,7 +461,7 @@
           </a>
 
           <a class="card" href="elimination-steps/">
-            <div class="icon" aria-hidden="true">🧮</div>
+            <img class="thumb" src="elimination-steps/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>消去闖關</h2>
             <p>一步一步解聯立方程式：加減消去、乘倍數、代入，用最少步數解出 x、y。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第2冊・第1章 二元一次聯立方程式</dd><dd>第2節 解二元一次聯立方程式</dd></dl>
@@ -417,7 +469,7 @@
           </a>
 
           <a class="card" href="coordinate-strike/">
-            <div class="icon" aria-hidden="true">🎯</div>
+            <img class="thumb" src="coordinate-strike/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>坐標點點打擊</h2>
             <p>螢幕出一個坐標，限時內在坐標平面上點出它；還有平移正推與倒推。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第2冊・第2章 直角坐標與二元一次方程式的圖形</dd><dd>第1節 直角坐標平面</dd></dl>
@@ -425,7 +477,7 @@
           </a>
 
           <a class="card" href="proportion-sort/">
-            <div class="icon" aria-hidden="true">🔀</div>
+            <img class="thumb" src="proportion-sort/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>正比反比快分類</h2>
             <p>看表格、關係式或生活情境，限時內判斷 y 與 x 成正比、成反比，還是都不是。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第2冊・第3章 比與比例式</dd><dd>第2節 正比與反比</dd></dl>
@@ -433,7 +485,7 @@
           </a>
 
           <a class="card" href="inequality-line/">
-            <div class="icon" aria-hidden="true">📏</div>
+            <img class="thumb" src="inequality-line/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>數線畫解</h2>
             <p>把不等式的解畫在數線上：空心還是實心、往左往右還是只畫一段；也能看圖選式、圈整數解。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第2冊・第4章 一元一次不等式</dd><dd>第1節 認識一元一次不等式</dd></dl>
@@ -441,7 +493,7 @@
           </a>
 
           <a class="card" href="data-center/">
-            <div class="icon" aria-hidden="true">📊</div>
+            <img class="thumb" src="data-center/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>代表值快判</h2>
             <p>看一小群資料或一張次數表，限時內選出平均數、中位數、眾數；再比一比極端值讓誰變最大。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第2冊・第5章 統計</dd><dd>第1節 統計圖表與資料分析</dd></dl>
@@ -449,7 +501,7 @@
           </a>
 
           <a class="card" href="three-views/">
-            <div class="icon" aria-hidden="true">🧊</div>
+            <img class="thumb" src="three-views/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>三視圖積木</h2>
             <p>看一堆正方體積木，限時內選出它的前視圖、右視圖或上視圖；也能看視圖，判斷是從哪一面看的。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第2冊・第6章 生活中的幾何</dd><dd>第1節 垂直、線對稱與三視圖</dd></dl>
@@ -462,7 +514,7 @@
         <h2 class="book-title">第3冊 <small>八上</small></h2>
         <div class="grid">
           <a class="card" href="area-puzzle/">
-            <div class="icon" aria-hidden="true">🧩</div>
+            <img class="thumb" src="area-puzzle/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>面積拼圖</h2>
             <p>用面積拼出乘法公式：拼滿正方形、剪掉長條再補回角落、把 L 型重組成長方形，再選出展開式。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第3冊・第1章 乘法公式與多項式</dd><dd>第1節 乘法公式</dd></dl>
@@ -470,7 +522,7 @@
           </a>
 
           <a class="card" href="sqrt-zoom/">
-            <div class="icon" aria-hidden="true">🔍</div>
+            <img class="thumb" src="sqrt-zoom/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>根號放大鏡</h2>
             <p>用十分逼近法在數線上找根號：先點落在哪兩個整數之間，放大鏡拉近，再點小數第一位、第二位。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第3冊・第2章 平方根與畢氏定理</dd><dd>第1節 平方根與近似值</dd></dl>
@@ -478,7 +530,7 @@
           </a>
 
           <a class="card" href="cross-factor/">
-            <div class="icon" aria-hidden="true">✖️</div>
+            <img class="thumb" src="cross-factor/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>十字交乘填格</h2>
             <p>點數字磚把十字的四格填好，看兩端、湊中間，把二次多項式因式分解；也有要先提出 −1 或公因數、或是根本不能分解的題目。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第3冊・第3章 因式分解</dd><dd>第2節 利用十字交乘法做因式分解</dd></dl>
@@ -486,7 +538,7 @@
           </a>
 
           <a class="card" href="error-hunt/">
-            <div class="icon" aria-hidden="true">🔎</div>
+            <img class="thumb" src="error-hunt/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>解法抓錯行</h2>
             <p>螢幕出一份同學解一元二次方程式的過程，點出第一個寫錯的那一行：同除漏解、開平方漏 ±、配方只加一邊、公式解的 −b，還有應用問題沒捨去不合理的解。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第3冊・第4章 一元二次方程式</dd><dd>第1節 因式分解解一元二次方程式、第2節 配方法與公式解、第3節 應用問題</dd></dl>
@@ -494,7 +546,7 @@
           </a>
 
           <a class="card" href="cumulative-read/">
-            <div class="icon" aria-hidden="true">📈</div>
+            <img class="thumb" src="cumulative-read/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>讀圖贏過幾人</h2>
             <p>看累積次數、累積相對次數分配折線圖，先在圖上點出要讀的點，再選出未滿、以上（含）、某一段有幾人或占百分之幾、考幾分贏過幾人；也有兩班兩條線比較。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第3冊・第5章 統計資料處理</dd><dd>第1節 資料整理與統計圖表</dd></dl>
@@ -507,7 +559,7 @@
         <h2 class="book-title">第4冊 <small>八下</small></h2>
         <div class="grid">
           <a class="card" href="sequence-fill/">
-            <div class="icon" aria-hidden="true">🔢</div>
+            <img class="thumb" src="sequence-fill/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>數列補空格</h2>
             <p>等差數列、等差級數、等比數列挖空格，點數字磚補上：先找公差或公比，往後加（乘）、往前減（除），或用第 n 項公式跳到很遠的項；級數題求項數和總和。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第4冊・第1章 數列與級數</dd><dd>第1節 等差數列、第2節 等差級數、第3節 等比數列</dd></dl>
@@ -515,7 +567,7 @@
           </a>
 
           <a class="card" href="function-check/">
-            <div class="icon" aria-hidden="true">🎯</div>
+            <img class="thumb" src="function-check/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>是不是函數快判</h2>
             <p>螢幕出對應表、箭頭圖、圖形、式子或生活情境，限時判斷 y 是不是 x 的函數：每個 x 恰對到一個 y 才是。圖形用鉛垂線檢驗；挑戰再分一次函數、常數函數。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第4冊・第2章 函數</dd><dd>第1節 函數與函數圖形</dd></dl>
@@ -523,7 +575,7 @@
           </a>
 
           <a class="card" href="polygon-turn/index.html">
-            <div class="icon" aria-hidden="true">↪️</div>
+            <img class="thumb" src="polygon-turn/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>轉彎一圈</h2>
             <p>補上小車的轉角，或用外角找出正多邊形的邊數。答完看小車沿路累計轉角，走完一圈共轉 360°。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第4冊・第3章 三角形的基本性質</dd><dd>第1節 三角形與多邊形的內角與外角</dd></dl>
@@ -531,7 +583,7 @@
           </a>
 
           <a class="card" href="triangle-congruence/index.html">
-            <div class="icon" aria-hidden="true">🔺</div>
+            <img class="thumb" src="triangle-congruence/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>三角形能疊合嗎？</h2>
             <p>看邊角記號，選出全等依據。答完看三角形平移、旋轉或翻面，或用 AAA、SSA 反例比較兩圖。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第4冊・第3章 三角形的基本性質</dd><dd>第3節 三角形的全等性質</dd></dl>
@@ -539,7 +591,7 @@
           </a>
 
           <a class="card" href="triangle-fit/index.html">
-            <div class="icon" aria-hidden="true">📐</div>
+            <img class="thumb" src="triangle-fit/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>三角形合得起來嗎？</h2>
             <p>先選第三邊長，再拖動線段試試能不能合起來。挑戰關先比邊長或角度，再點出對應的角或邊。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第4冊・第3章 三角形的基本性質</dd><dd>第5節 三角形的邊角關係</dd></dl>
@@ -547,7 +599,7 @@
           </a>
 
           <a class="card" href="parallelogram-check/index.html">
-            <div class="icon" aria-hidden="true">🔎</div>
+            <img class="thumb" src="parallelogram-check/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>這些條件夠不夠？</h2>
             <p>判斷已知條件能否保證四邊形是平行四邊形。答完看圖上的判別依據，或用一個反例查出條件少了什麼。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第4冊・第4章 平行與四邊形</dd><dd>第2節 平行四邊形</dd></dl>
@@ -560,20 +612,20 @@
         <h2 class="book-title">第5冊 <small>九上</small></h2>
         <div class="grid">
           <a class="card" href="similarity-match/index.html">
-            <div class="icon" aria-hidden="true">📏</div>
+            <img class="thumb" src="similarity-match/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>相似證據配對</h2>
             <p>在兩個三角形上配對邊或角，再選出判別依據。答完用同色檢查對應關係、邊長比與夾角。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第5冊・第1章 相似形</dd><dd>第3節 縮放與相似</dd></dl>
             <span class="tag">AA・SAS・SSS・夾角</span>
           </a>
           <a class="card" href="circle-position/index.html">
-            <div class="icon" aria-hidden="true">🎯</div>
+            <img class="thumb" src="circle-position/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>會碰到圓嗎？</h2>
             <p>比較距離與半徑，判斷點或直線的位置。作答後看圖形移動，驗證交點個數與切線的直角記號。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第5冊・第2章 圓</dd><dd>第1節 點、直線與圓之間的位置關係</dd></dl>
           </a>
           <a class="card" href="triangle-centers/index.html">
-            <div class="icon" aria-hidden="true">📍</div>
+            <img class="thumb" src="triangle-centers/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>三心定位站</h2>
             <p>選擇作圖線，預測三條線的交點位置。作答後看外接圓、內切圓或重心的中線比例。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第5冊・第3章 幾何與證明</dd><dd>第2節 三角形的外心、內心與重心</dd></dl>
@@ -586,21 +638,21 @@
         <h2 class="book-title">第6冊 <small>九下</small></h2>
         <div class="grid">
           <a class="card" href="quadratic-intersections/index.html">
-            <div class="icon" aria-hidden="true">📈</div>
+            <img class="thumb" src="quadratic-intersections/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>會碰到 x 軸幾次？</h2>
             <p>先猜交點有幾個，再看拋物線揭曉。當頂點碰到 x 軸，還能上下平移比較。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第6冊・第1章 二次函數</dd><dd>第1節 二次函數的圖形與最大值、最小值</dd></dl>
             <span class="tag">開口方向・頂點・交點</span>
           </a>
           <a class="card" href="boxplot-compare/index.html">
-            <div class="icon" aria-hidden="true">📊</div>
+            <img class="thumb" src="boxplot-compare/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>哪一班比較集中？</h2>
             <p>看兩班的盒狀圖，比較整體範圍與中間一半的分布。答完看圖上怎麼量。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第6冊・第2章 統計與機率</dd><dd>第1節 資料的分析</dd></dl>
             <span class="tag">盒狀圖・全距・四分位距</span>
           </a>
           <a class="card" href="solid-nets/index.html">
-            <div class="icon" aria-hidden="true">📦</div>
+            <img class="thumb" src="solid-nets/thumb.svg" alt="" width="320" height="160" loading="lazy">
             <h2>這張紙摺得起來嗎？</h2>
             <p>找出所有能摺成指定立體的紙型，再沿摺線看哪些邊接上、哪些面重疊。</p>
             <dl class="unit"><dt>📘 課本範圍</dt><dd>第6冊・第3章 生活中的立體圖形</dd><dd>第1節 空間中的線、平面與形體</dd></dl>
@@ -608,6 +660,10 @@
           </a>
         </div>
       </section>
+      <div class="no-match" id="no-match" hidden>
+        <p>找不到「<span id="no-match-q"></span>」相關的遊戲，換個關鍵字試試。</p>
+        <button type="button" id="clear">看全部遊戲</button>
+      </div>
     </main>
 
     <footer>
@@ -615,25 +671,122 @@
     </footer>
   </div>
   <script>
-    // 沒有遊戲的冊別在導航列淡化；捲動時標示目前所在冊別
+    // 冊別、章、關鍵字篩選。狀態寫在網址（#book-3、#book-3-2），從遊戲按返回時還在原本的冊別
     (function () {
-      var links = document.querySelectorAll('.book-nav a');
-      var map = {};
-      links.forEach(function (a) {
-        var sec = document.querySelector(a.getAttribute('href'));
-        map[sec.id] = a;
-        if (!sec.querySelector('.card')) a.classList.add('empty');
-      });
-      if (!('IntersectionObserver' in window)) return;
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          links.forEach(function (a) { a.classList.remove('active'); });
-          map[e.target.id].classList.add('active');
-          map[e.target.id].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      var $ = function (id) { return document.getElementById(id); };
+      var links = Array.prototype.slice.call(document.querySelectorAll('.book-nav a'));
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.book'));
+      var input = $('q'), chapters = $('chapters');
+      var clean = function (s) { return s.normalize('NFKC').toLowerCase().replace(/\s+/g, ''); };
+      var cards = [];
+      sections.forEach(function (sec) {
+        sec.querySelectorAll('.card').forEach(function (el) {
+          var m = el.querySelector('.unit dd').textContent.match(/第(\d+)章 (.+)/);
+          cards.push({ el: el, sec: sec, book: sec.dataset.book, ch: m[1], name: m[2], text: clean(el.textContent) });
         });
-      }, { rootMargin: '-100px 0px -60% 0px' });
-      document.querySelectorAll('.book').forEach(function (s) { io.observe(s); });
+      });
+      links[0].querySelector('small').textContent = cards.length + ' 款';
+      var book = '', ch = '';
+
+      function readHash() {
+        var m = location.hash.match(/^#book-([1-6])(?:-(\d+))?$/);
+        book = m ? m[1] : '';
+        ch = m && cards.some(function (c) { return c.book === book && c.ch === m[2]; }) ? m[2] : '';
+      }
+      // 遊戲裡的「回遊戲大廳」不帶篩選，從本站遊戲頁回來時還原剛才選的冊別
+      function remember() {
+        try { sessionStorage.setItem('lobby-filter', location.hash); } catch (e) { /* 無痕模式 */ }
+      }
+      function restore() {
+        if (location.hash || document.referrer.indexOf(location.origin + '/') !== 0) return;
+        try {
+          var h = sessionStorage.getItem('lobby-filter');
+          if (h) history.replaceState(null, '', h);
+        } catch (e) { /* 無痕模式 */ }
+      }
+      function paint() {
+        var words = input.value.trim().split(/\s+/).map(clean).filter(Boolean);
+        // 有關鍵字時找全部冊別，不受目前選的冊別限制
+        var searching = words.length > 0, n = 0;
+        cards.forEach(function (c) {
+          var show = searching
+            ? words.every(function (w) { return c.text.indexOf(w) >= 0; })
+            : (!book || c.book === book) && (!ch || c.ch === ch);
+          c.el.hidden = !show;
+          if (show) n += 1;
+        });
+        sections.forEach(function (sec) {
+          sec.hidden = !cards.some(function (c) { return c.sec === sec && !c.el.hidden; });
+        });
+        links.forEach(function (a) {
+          var on = !searching && (a.dataset.book || '') === book;
+          a.classList.toggle('active', on);
+          if (on) { a.setAttribute('aria-current', 'true'); reveal(a, a.closest('ul')); } else { a.removeAttribute('aria-current'); }
+        });
+        $('no-match').hidden = n > 0;
+        $('no-match-q').textContent = input.value.trim();
+        paintChapters(searching);
+      }
+      function paintChapters(searching) {
+        chapters.textContent = '';
+        var seen = {}, list = [], picked = null;
+        cards.forEach(function (c) {
+          if (c.book === book && !seen[c.ch]) { seen[c.ch] = 1; list.push(c); }
+        });
+        chapters.hidden = searching || !book || list.length < 2;
+        if (chapters.hidden) return;
+        chapters.dataset.book = book;
+        [{ ch: '', label: '整冊' }].concat(list.map(function (c) {
+          return { ch: c.ch, label: '第' + c.ch + '章 ' + c.name };
+        })).forEach(function (o) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = o.label;
+          b.setAttribute('aria-pressed', String(o.ch === ch));
+          b.addEventListener('click', function () {
+            go(book, o.ch);
+            chapters.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+          });
+          chapters.appendChild(b);
+          if (o.ch === ch) picked = b;
+        });
+        reveal(picked, chapters);
+      }
+      // 手機上冊別、章是橫向捲動的，選到的要看得見（只捲那一列，不動整頁）
+      function reveal(el, row) {
+        var e = el.getBoundingClientRect(), r = row.getBoundingClientRect();
+        if (e.left < r.left || e.right > r.right) row.scrollLeft += e.left - r.left - (r.width - e.width) / 2;
+      }
+      // 篩選後清單變短，捲過頭時拉回清單開頭
+      function toTop() {
+        var y = document.querySelector('.wrap > header').getBoundingClientRect().bottom + window.scrollY - 58;
+        if (window.scrollY > y) window.scrollTo({ top: y, behavior: 'instant' });
+      }
+      function go(b, c) {
+        book = b; ch = c; input.value = '';
+        history.replaceState(null, '', b ? '#book-' + b + (c ? '-' + c : '') : location.pathname + location.search);
+        remember();
+        paint();
+        toTop();
+      }
+      links.forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          go(a.dataset.book || '', '');
+        });
+      });
+      input.addEventListener('input', function () { paint(); toTop(); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; paint(); }
+      });
+      $('clear').addEventListener('click', function () { go('', ''); input.focus(); });
+      window.addEventListener('hashchange', function () { readHash(); remember(); input.value = ''; paint(); });
+      window.addEventListener('pageshow', paint);   // 按返回時瀏覽器可能把關鍵字填回來
+      restore();
+      readHash();
+      remember();
+      paint();
     })();
   </script>
 </body>

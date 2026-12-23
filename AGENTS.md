@@ -67,7 +67,7 @@
 
 - **技能路由**：使用者要「把教材做成小遊戲」「教材轉互動測驗」「做可分享的 QR 測驗網頁」時，先讀 `.agents/skills/minigames/SKILL.md` 再照做（Claude Code 不會自動載入 `.agents/skills/`；其他 Agent 沒自動觸發時也照此）。技能只放本專案，不裝到全域。
 - **兩個方向不混用**：以下大廳規則（子資料夾、卡片、課本範圍、`localStorage` 前綴、一台裝置）只約束方向一；方向二照 `minigames/SKILL.md`（完全離線、不用任何 CDN、內嵌 QR）。速成遊戲要升級成大廳遊戲時，照方向一規則重新設計，不直接搬檔。
-- **一款遊戲一個子資料夾**（英文 kebab-case），入口為該資料夾的 `index.html`；新增遊戲後要在大廳 `index.html` 對應冊別的 `<section id="book-N">` 內補一張卡片（該冊原本是「敬請期待」就換成 `.grid`），並視需要在 teach-math-web 的 `tools-sidebar.js` 加連結。
+- **一款遊戲一個子資料夾**（英文 kebab-case），入口為該資料夾的 `index.html`；新增遊戲後要在大廳 `index.html` 對應冊別的 `<section id="book-N">` 內補一張卡片（該冊原本是「敬請期待」就換成 `.grid`），並在遊戲資料夾放一張畫出玩法的縮圖 `thumb.svg`（`viewBox="0 0 320 160"`、透明底、用該冊主色）；冊別與章的篩選由卡片 `.unit` 的「第N章 章名」自動產生，不用另外登記，並視需要在 teach-math-web 的 `tools-sidebar.js` 加連結。
 - 純靜態 HTML／CSS／JS，不需建置步驟；外部函式庫只用固定版本的 CDN。
 - 遊戲頁的「回遊戲大廳」連結用相對路徑 `../index.html`，favicon 用 `../header-logo.svg`。
 - 數學內容（題目、記號、用語）遵循 teach-math-web 的共用正本 `docs/reference/shared-math/math-rules.md` 與 `chapter-notes.md`，不在本 repo 另存副本。
