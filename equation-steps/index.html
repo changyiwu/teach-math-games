@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,8 +7,10 @@
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="一步一步解一元一次方程式：每次從四個操作裡挑一個，限時內把方程式變成 x = □。">
   <link rel="stylesheet" href="../assets/game-effects.css">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0d1117;
       --bg-2: #161b22;
       --panel: rgba(22, 27, 34, 0.92);
@@ -16,11 +18,11 @@
       --line: rgba(240, 246, 252, 0.12);
       --text: #f0f6fc;
       --muted: #b1bac4;
-      --accent: #38bdf8;
-      --accent-2: #7dd3fc;
+      --accent: var(--book);
+      --accent-2: var(--book-2);
       --win: #3fb950;
       --lose: #f85149;
-      --cyan: #38bdf8;
+      --cyan: var(--book);
     }
 
     * { box-sizing: border-box; }
@@ -28,7 +30,7 @@
     html, body { margin: 0; height: 100%; }
 
     body {
-      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -171,7 +173,7 @@
       font-family: inherit;
     }
     .seg button + button { border-left: 1px solid var(--line); }
-    .seg button[aria-pressed="true"] { background: rgba(245, 158, 11, 0.18); color: var(--accent-2); }
+    .seg button[aria-pressed="true"] { background: rgba(var(--book-rgb), 0.2); color: var(--accent-2); }
 
     .big-btn {
       margin-top: 4px;
@@ -179,12 +181,12 @@
       border: 0;
       border-radius: 999px;
       background: linear-gradient(180deg, var(--accent-2), var(--accent));
-      color: #231a05;
+      color: #06131d;
       font-size: clamp(1.2rem, 3.4vw, 1.9rem);
       font-weight: 800;
       font-family: inherit;
       cursor: pointer;
-      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 10px 30px rgba(var(--book-rgb), 0.28);
     }
     .big-btn:hover { filter: brightness(1.06); }
     .big-btn:active { transform: translateY(2px); }
@@ -193,7 +195,7 @@
       color: var(--cyan);
       text-decoration: none;
       font-size: 1rem;
-      border-bottom: 1px dashed rgba(34, 211, 238, 0.5);
+      border-bottom: 1px dashed rgba(var(--book-rgb), 0.5);
       padding-bottom: 2px;
     }
     .learn-link:hover { color: var(--accent-2); border-color: var(--accent-2); }
@@ -543,14 +545,10 @@
       .keys { display: none; }
     }
 
-    /* 矮螢幕（筆電、投影機）：壓縮選單，讓標題和開始鈕同時看得到 */
-    @media (max-height: 760px) and (min-width: 700px) {
-      .menu-body { gap: 10px; padding: 12px 16px 16px; }
-      h1.title { font-size: clamp(2rem, 7vw, 3.2rem); }
-      .hint { max-width: 60ch; font-size: 1.05rem; }
+    /* 矮螢幕（筆電、投影機）：縮小示範算式，其餘在 theme.css */
+    @media (max-height: 800px) and (min-width: 700px) {
       .demo { font-size: 1.25rem; line-height: 1.4; }
       .demo small { font-size: 0.7em; }
-      .big-btn { padding: 14px 40px; }
     }
 
     @media (max-height: 560px) {
@@ -559,7 +557,7 @@
     }
   </style>
 </head>
-<body data-view="menu">
+<body class="math-bg" data-view="menu">
 
   <!-- ── 待機 ───────────────────────────── -->
   <section class="screen" id="menu">

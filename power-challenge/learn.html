@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>次方教學 - 次方大挑戰</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="11² 到 20²、15²、25²…105²，以及 2¹ 到 2¹⁰ 的次方表。">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0d1117;
       --bg-2: #161b22;
       --panel: rgba(22, 27, 34, 0.92);
@@ -15,9 +17,9 @@
       --line: rgba(240, 246, 252, 0.12);
       --text: #f0f6fc;
       --muted: #b1bac4;
-      --accent: #38bdf8;
-      --accent-2: #7dd3fc;
-      --cyan: #38bdf8;
+      --accent: var(--book);
+      --accent-2: var(--book-2);
+      --cyan: var(--book);
     }
 
     * { box-sizing: border-box; }
@@ -25,7 +27,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       line-height: 1.6;
@@ -188,7 +190,7 @@
     }
   </style>
 </head>
-<body>
+<body class="math-bg math-bg-quiet">
   <div class="wrap">
     <header class="topbar">
       <a class="home" href="../index.html">← 回遊戲大廳</a>

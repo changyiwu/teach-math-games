@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="3">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>乘法公式小抄 - 面積拼圖</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="用面積看懂分配律、和的平方、差的平方、平方差四個乘法公式，附數字速算例子與常見錯誤對照表。">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0d1117;
       --bg-2: #161b22;
       --panel: rgba(22, 27, 34, 0.92);
@@ -15,11 +17,11 @@
       --line: rgba(240, 246, 252, 0.12);
       --text: #f0f6fc;
       --muted: #b1bac4;
-      --accent: #38bdf8;
-      --accent-2: #7dd3fc;
+      --accent: var(--book);
+      --accent-2: var(--book-2);
       --win: #3fb950;
       --lose: #f85149;
-      --cyan: #38bdf8;
+      --cyan: var(--book);
       --violet: #c4b5fd;
       --blue: #7dd3fc;
       --pink: #f9a8d4;
@@ -30,7 +32,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       line-height: 1.6;
@@ -66,7 +68,7 @@
     .btn-play {
       border: 0;
       background: linear-gradient(180deg, var(--accent-2), var(--accent));
-      color: #231a05;
+      color: #06131d;
       font-weight: 800;
     }
     .btn-play:hover { filter: brightness(1.06); }
@@ -163,7 +165,7 @@
     footer a { color: var(--cyan); }
   </style>
 </head>
-<body>
+<body class="math-bg math-bg-quiet">
   <div class="wrap">
     <header class="topbar">
       <a class="home" href="../index.html">← 回遊戲大廳</a>

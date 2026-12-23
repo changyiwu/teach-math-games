@@ -6,7 +6,7 @@
   --line: rgba(240, 246, 252, 0.12);
   --text: #f0f6fc;
   --muted: #b1bac4;
-  --mint: #38bdf8;
+  --mint: var(--book);
   --amber: #fbbf24;
   --warning: #f87171;
 }
@@ -18,7 +18,7 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--text);
-  background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+  background: var(--bg);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
   line-height: 1.55;
 }
@@ -71,7 +71,7 @@ a { color: var(--mint); }
 
 .quiet:hover, .mode-group button:hover, select:hover { border-color: var(--mint); }
 .quiet[aria-pressed="true"], .mode-group button[aria-pressed="true"] {
-  background: rgba(56, 189, 248, 0.14);
+  background: rgba(var(--book-rgb), 0.14);
   border-color: var(--mint);
   color: var(--mint);
 }
@@ -83,7 +83,7 @@ a { color: var(--mint); }
   color: #08111b;
   font-weight: 800;
 }
-.primary:hover { background: #7dd3fc; }
+.primary:hover { background: var(--book-2); }
 
 .menu {
   display: grid;
@@ -175,13 +175,13 @@ canvas {
 }
 
 .choice { min-height: 62px; font-size: clamp(1.28rem, 3.25vw, 2.15rem); font-weight: 800; }
-.choice[data-answer="yes"] { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); color: var(--mint); }
+.choice[data-answer="yes"] { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
 .choice[data-answer="no"] { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.10); color: var(--amber); }
 .choice:hover { border-color: currentColor; }
 
 .revealed .conditions { font-size: clamp(1.1rem, 2.5vw, 1.52rem); }
 .feedback { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
-.feedback .verdict { color: var(--mint); font-weight: 800; }
+.feedback .verdict { color: #3fb950; font-weight: 800; }
 .feedback .verdict[data-result="review"] { color: var(--warning); }
 .feedback h3 { font-size: clamp(1.18rem, 2.6vw, 1.56rem); margin: 3px 0 5px; }
 .feedback p:last-child { color: var(--muted); }

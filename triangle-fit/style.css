@@ -6,10 +6,11 @@
   --line: rgba(240, 246, 252, 0.12);
   --ink: #f0f6fc;
   --muted: #b1bac4;
-  --accent: #38bdf8;
+  --accent: var(--book);
+  --base: #38bdf8; /* 圖上的底邊；--blue 是題目說的「藍色線段」，兩者不跟主色 */
   --blue: #7dd3fc;
   --coral: #ffad91;
-  --focus: #38bdf8;
+  --focus: var(--book);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
   font-synthesis: none;
 }
@@ -20,7 +21,7 @@
 body {
   margin: 0;
   color: var(--ink);
-  background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+  background: var(--bg);
   min-height: 100vh;
   line-height: 1.5;
 }
@@ -44,7 +45,7 @@ button {
 }
 
 button:disabled { cursor: default; }
-button:not(:disabled):hover { border-color: var(--blue); }
+button:not(:disabled):hover { border-color: var(--book-2); }
 
 .shell { width: min(100% - 40px, 1180px); margin: auto; }
 
@@ -107,8 +108,8 @@ button:not(:disabled):hover { border-color: var(--blue); }
 .mode small, .mode strong { display: block; }
 .mode small { color: var(--muted); }
 .mode strong { font-size: 1.2rem; }
-.mode[aria-pressed="true"] { color: var(--accent); background: rgba(56, 189, 248, 0.14); border-color: var(--accent); }
-.mode[aria-pressed="true"] small { color: var(--blue); }
+.mode[aria-pressed="true"] { color: var(--accent); background: rgba(var(--book-rgb), 0.14); border-color: var(--accent); }
+.mode[aria-pressed="true"] small { color: var(--book-2); }
 .mode-hint { color: var(--muted); min-height: 1.5em; margin: 10px 0 14px; }
 .menu-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .limit { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; white-space: nowrap; }
@@ -138,13 +139,13 @@ button:not(:disabled):hover { border-color: var(--blue); }
 .board.play-board { display: flex; flex-direction: column; }
 .diagram { width: 100%; }
 .rod, .gap { stroke-linecap: round; fill: none; }
-.rod.base { stroke: var(--accent); stroke-width: 12; }
+.rod.base { stroke: var(--base); stroke-width: 12; }
 .rod.first { stroke: var(--blue); stroke-width: 8; }
 .rod.third { stroke: var(--coral); stroke-width: 4; }
 .demo .rod.third { stroke-width: 8; }
 .gap { stroke: #e3eff4; stroke-width: 1.5; stroke-dasharray: 5 5; }
 .joint { stroke: var(--board); stroke-width: 2.5; }
-.joint.fixed { fill: var(--accent); }
+.joint.fixed { fill: var(--base); }
 .joint.first-joint { fill: var(--blue); }
 .joint.third-joint { fill: var(--coral); }
 .joint.join { fill: var(--ink); stroke: var(--blue); stroke-width: 4; }
@@ -167,12 +168,12 @@ button:not(:disabled):hover { border-color: var(--blue); }
 
 .edge { stroke: #90b9c6; stroke-width: 4; stroke-linecap: round; }
 .edge.mark { stroke: var(--blue); stroke-width: 8; }
-.corner-arc { fill: none; stroke: var(--accent); stroke-width: 4; }
+.corner-arc { fill: none; stroke: var(--base); stroke-width: 4; }
 .point { fill: var(--ink); stroke: var(--board); stroke-width: 3; }
-.point.mark { fill: var(--accent); }
+.point.mark { fill: var(--base); }
 .wrong-mark { stroke: var(--coral); }
 .edge.wrong-mark { stroke-width: 7; stroke-dasharray: 5 5; }
-.vertex-label.mark { fill: var(--accent); }
+.vertex-label.mark { fill: var(--base); }
 .hit-edge, .hit-point { stroke: transparent; fill: transparent; }
 .hit-edge { stroke-width: 44; }
 .hit-point { stroke-width: 20; }
@@ -191,7 +192,7 @@ button:not(:disabled):hover { border-color: var(--blue); }
 .legend:empty { display: none; }
 .legend-item { display: inline-flex; align-items: center; gap: 5px; }
 .legend-item::before { content: ""; width: 18px; height: 4px; border-radius: 4px; background: currentColor; }
-.legend-item.base-key { color: var(--accent); }
+.legend-item.base-key { color: var(--base); }
 .legend-item.first-key { color: var(--blue); }
 .legend-item.third-key { color: var(--coral); }
 
@@ -211,20 +212,20 @@ button:not(:disabled):hover { border-color: var(--blue); }
 
 .question-panel { min-width: 0; }
 .round-top { display: flex; align-items: center; gap: 12px; justify-content: space-between; min-height: 32px; }
-.topic { font-weight: 800; color: var(--blue); }
+.topic { font-weight: 800; color: var(--book-2); }
 
 .question-panel h2 { margin: 7px 0; font-size: clamp(1.35rem, 3.2vw, 2.45rem); line-height: 1.24; text-wrap: balance; }
 .context { margin: 0 0 14px; color: var(--muted); font-size: clamp(.95rem, 1.65vw, 1.2rem); }
 .choices { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 7px; margin-bottom: 14px; }
 .choice { min-width: 0; min-height: 54px; padding: 3px 5px; font-size: clamp(1.05rem, 2.3vw, 1.8rem); font-variant-numeric: tabular-nums; }
-.choice[aria-pressed="true"] { border-color: var(--blue); background: rgba(56, 189, 248, 0.16); }
+.choice[aria-pressed="true"] { border-color: var(--book-2); background: rgba(var(--book-rgb), 0.16); }
 .choice.right { border-color: #3fb950; color: #3fb950; }
 .choice.wrong { border-color: var(--coral); color: var(--coral); }
 .choice.exploring { box-shadow: inset 0 -4px 0 var(--blue); }
 .choice:disabled { opacity: 1; }
-.verdict { margin: 0 0 7px; color: var(--accent); font-weight: 850; font-size: 1.18rem; }
+.verdict { margin: 0 0 7px; color: #3fb950; font-weight: 850; font-size: 1.18rem; }
 .verdict.miss { color: var(--coral); }
-.explanation { padding: 9px 13px; border-left: 3px solid var(--accent); background: rgba(56, 189, 248, 0.08); border-radius: 0 10px 10px 0; }
+.explanation { padding: 9px 13px; border-left: 3px solid var(--accent); background: rgba(var(--book-rgb), 0.08); border-radius: 0 10px 10px 0; }
 .explanation p { margin: 4px 0 0; color: var(--muted); }
 .explanation .observed { color: var(--blue); }
 .round-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
@@ -234,7 +235,7 @@ button:not(:disabled):hover { border-color: var(--blue); }
 .learn .unit { margin: 2px 0 22px; }
 .learn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .learn-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
-.learn-card h2 { margin: 0; color: var(--blue); font-size: 1.25rem; }
+.learn-card h2 { margin: 0; color: var(--book-2); font-size: 1.25rem; }
 .learn-card p { margin: 8px 0 0; }
 .learn-card .formula { color: var(--accent); font-weight: 800; font-size: 1.18rem; }
 .learn-card ul { padding-inline-start: 24px; margin-bottom: 0; }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="4">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,21 +8,21 @@
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../assets/game-effects.css">
+  <link rel="stylesheet" href="../assets/theme.css">
   <script src="../assets/game-effects.js" defer></script>
   <script src="questions.js" defer></script>
   <script src="diagram.js" defer></script>
   <script src="game.js" defer></script>
 </head>
-<body>
+<body class="math-bg">
+  <header class="topbar site-bar">
+    <a class="quiet" href="../index.html">← 回遊戲大廳</a>
+    <div class="top-actions">
+      <p id="score" class="score" hidden>答對 <b id="correct">0</b> ／ <b id="attempted">0</b></p>
+      <button type="button" id="sound" class="quiet" aria-pressed="false" aria-label="音效" title="音效開關">🔇</button>
+    </div>
+  </header>
   <div class="shell">
-    <header class="topbar">
-      <a class="quiet" href="../index.html">← 回遊戲大廳</a>
-      <div class="top-actions">
-        <p id="score" class="score" hidden>答對 <b id="correct">0</b> ／ <b id="attempted">0</b></p>
-        <button type="button" id="sound" class="quiet" aria-pressed="false">音效關</button>
-      </div>
-    </header>
-
     <main>
       <section id="menu" class="menu" aria-labelledby="title">
         <div class="intro">

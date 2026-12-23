@@ -57,6 +57,7 @@
 | `quadratic-intersections/` | 會碰到 x 軸幾次？（3 下 1-1）：`index.html` 遊戲本體、`learn.html` 交點判斷小抄 |
 | `boxplot-compare/` | 哪一班比較集中？（3 下 2-1）：`index.html` 遊戲本體、`learn.html` 盒狀圖小抄 |
 | `solid-nets/` | 這張紙摺得起來嗎？（3 下 3-1）：`index.html` 遊戲本體、`learn.html` 展開圖小抄，設定前綴 `solid-nets-` |
+| `assets/theme.css` | 全站共用背景（方格紙）、六冊主色、矮螢幕選單排版、幾何類頂列與主按鈕 |
 | `assets/game-effects.*` | 共用開場動畫、答題音效與圓環倒數 |
 | `assets/geometry-quiz.*` | 幾何與圖形類遊戲的共用答題介面與 SVG 工具 |
 | `.agents/skills/minigames/` | 方向二技能：`SKILL.md`、`references/`（題型模板、內嵌離線 QR 產生器、gh 發佈流程） |
@@ -72,6 +73,7 @@
 - 數學內容（題目、記號、用語）遵循 teach-math-web 的共用正本 `docs/reference/shared-math/math-rules.md` 與 `chapter-notes.md`，不在本 repo 另存副本。
 - 畫面需同時適用智慧白板（大字、觸控）與手機寬度。
 - **遊戲一律設計成「一台裝置、一個人操作、全班觀戰」**：課堂情境是投在大螢幕叫學生上台挑戰，不可假設每個學生都有手機或平板，也不要做需要全班同時連線、掃 QR、分組帳號的玩法（那類互動交給 `audience-poll`／`audience-wordcloud` 之類的獨立工具）。學生回家用手機自己玩是第二順位情境，版面要撐得住。
+- **配色走 `assets/theme.css`**：每頁 `<html data-book="N">` 標冊別、`<body class="math-bg">` 套背景（小抄頁再加 `math-bg-quiet`），`theme.css` 放在最後一個載入的共用樣式。介面用 `--book`／`--book-2`／`--book-rgb`；圖形、答對（綠）、答錯（紅）用固定色，不跟主色。
 - 遊戲不記成績、不需登入；設定（限時、難度、音效）用 `localStorage` 記在該台瀏覽器即可；每款遊戲的 key 用自己的前綴，不可和既有的撞名（`power-` 次方大挑戰、`exp-` 指數律、`es-` 移項闖關、`simp-` 化簡對錯快判、`elim-` 消去闖關、`coord-` 坐標點點打擊、`prop-` 正比反比快分類、`iline-` 數線畫解、`dc-` 代表值快判、`tv-` 三視圖積木、`area-` 面積拼圖、`sz-` 根號放大鏡、`cf-` 十字交乘填格、`eh-` 解法抓錯行、`cr-` 讀圖贏過幾人、`sf-` 數列補空格、`fc-` 是不是函數快判、`polygon-turn-` 轉彎一圈、`triangle-congruence-` 三角形能疊合嗎？、`tri-fit-` 三角形合得起來嗎？、`para-check-` 這些條件夠不夠？、`similarity-match-` 相似證據配對、`circle-position-` 會碰到圓嗎？、`triangle-centers-` 三心定位站、`quadratic-intersections-` 會碰到 x 軸幾次？、`boxplot-compare-` 哪一班比較集中？）。
 - 新增遊戲時同步更新 `README.md` 的〈遊戲清單〉。
 - 每款遊戲都要標「課本範圍」，格式統一為「第N冊・第N章 章名・第N節 節名」（章節名以 teach-math-web 的 `docs/reference/book-N.md` 為準），寫在三處：大廳卡片的 `.unit` 區塊、遊戲開始畫面標題下一行、README〈遊戲清單〉的「課本範圍」欄。

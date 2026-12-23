@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="4">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>函數小抄 - 是不是函數快判</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="函數的意義：每一個 x 恰好對到一個 y。看對應表、箭頭圖、圖形（鉛垂線檢驗）、式子、生活情境怎麼判斷，以及一次函數、常數函數與鉛垂線的分別。">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0d1117;
       --bg-2: #161b22;
       --panel: rgba(22, 27, 34, 0.92);
@@ -15,11 +17,11 @@
       --line: rgba(240, 246, 252, 0.12);
       --text: #f0f6fc;
       --muted: #b1bac4;
-      --accent: #38bdf8;
-      --accent-2: #7dd3fc;
+      --accent: var(--book);
+      --accent-2: var(--book-2);
       --win: #3fb950;
       --lose: #f85149;
-      --cyan: #38bdf8;
+      --cyan: var(--book);
       --violet: #a78bfa;
     }
 
@@ -28,7 +30,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       line-height: 1.6;
@@ -55,7 +57,7 @@
       text-decoration: none;
       cursor: pointer;
     }
-    .btn-play { border: 0; background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #231a05; font-weight: 800; }
+    .btn-play { border: 0; background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #06131d; font-weight: 800; }
     .btn-play:hover { filter: brightness(1.06); }
 
     h1 {
@@ -144,7 +146,7 @@
     footer a { color: var(--cyan); }
   </style>
 </head>
-<body>
+<body class="math-bg math-bg-quiet">
   <div class="wrap">
     <header class="topbar">
       <a class="home" href="../index.html">← 回遊戲大廳</a>

@@ -39,7 +39,7 @@ function saveSettings() {
   modeButtons.forEach(button => button.setAttribute("aria-pressed", button.dataset.mode === settings.mode));
   $("limit").value = settings.limit;
   $("sound").setAttribute("aria-pressed", settings.sound);
-  $("sound").textContent = settings.sound ? "音效開" : "音效關";
+  $("sound").textContent = settings.sound ? "🔊" : "🔇";
 }
 
 function stopTimer() {

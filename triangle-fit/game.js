@@ -203,7 +203,7 @@ function paintSettings() {
   for (const button of modes) button.setAttribute("aria-pressed", button.dataset.mode === settings.mode);
   ui["mode-hint"].textContent = MODE_HINT[settings.mode];
   ui.limit.value = settings.limit;
-  ui.mute.textContent = settings.muted ? "音效關" : "音效開";
+  ui.mute.textContent = settings.muted ? "🔇" : "🔊";
   ui.mute.setAttribute("aria-label", "音效");
   ui.mute.setAttribute("aria-pressed", !settings.muted);
 }

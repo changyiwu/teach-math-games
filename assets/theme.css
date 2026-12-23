@@ -1,0 +1,140 @@
+/* 全站共用背景與分冊主色。
+   用法：<html data-book="1">～"6" 決定主色，<body class="math-bg"> 套背景。
+   data-book 也可以加在區塊上（大廳各冊），區塊內的 --book 會跟著換。 */
+:root,
+[data-book="1"] { --book: #38bdf8; --book-2: #7dd3fc; --book-rgb: 56, 189, 248; }
+[data-book="2"] { --book: #2dd4bf; --book-2: #7eeadb; --book-rgb: 45, 212, 191; }
+[data-book="3"] { --book: #c084fc; --book-2: #dcbcfe; --book-rgb: 192, 132, 252; }
+[data-book="4"] { --book: #fbbf24; --book-2: #fcd97a; --book-rgb: 251, 191, 36; }
+[data-book="5"] { --book: #f472b6; --book-2: #f9a8d4; --book-rgb: 244, 114, 182; }
+[data-book="6"] { --book: #8ea2ff; --book-2: #bac6ff; --book-rgb: 142, 162, 255; }
+
+/* 方格紙：細線 32px、粗線 160px，往下淡出；純 CSS、不會動 */
+.math-bg::before,
+.math-bg::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.math-bg::before {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% -10%, rgba(var(--book-rgb), 0.22), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 100% 100%, rgba(var(--book-rgb), 0.10), transparent 70%);
+}
+.math-bg::after {
+  background-image:
+    linear-gradient(rgba(var(--book-rgb), 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--book-rgb), 0.13) 1px, transparent 1px),
+    linear-gradient(rgba(var(--book-rgb), 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--book-rgb), 0.055) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  background-position: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, rgba(0, 0, 0, 0.25) 100%);
+  mask-image: linear-gradient(to bottom, #000 0, rgba(0, 0, 0, 0.25) 100%);
+}
+
+/* 作答與判定時壓淡，投影時題目才清楚 */
+.math-bg[data-view="play"]::before,
+.math-bg[data-view="result"]::before { opacity: 0.35; }
+.math-bg[data-view="play"]::after,
+.math-bg[data-view="result"]::after { opacity: 0.3; }
+
+/* 幾何類、次方大挑戰沒有 data-view，看作答區有沒有顯示 */
+.math-bg:has(#round:not([hidden]))::before,
+.math-bg:has(#screen-q:not([hidden]))::before { opacity: 0.35; }
+.math-bg:has(#round:not([hidden]))::after,
+.math-bg:has(#screen-q:not([hidden]))::after { opacity: 0.3; }
+
+/* 小抄頁文字多，格線固定壓淡 */
+.math-bg-quiet::after { opacity: 0.45; }
+
+/* 主色只換介面。圖形沿用固定配色，題目才能說「藍色線段」「黃色圓點」 */
+.math-bg svg {
+  --accent: #38bdf8;
+  --accent-2: #7dd3fc;
+  --cyan: #38bdf8;
+  --book-rgb: 56, 189, 248;
+}
+
+/* ── 幾何類遊戲：頂列、標題、主按鈕比照其他遊戲 ── */
+.topbar.site-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 18px;
+  border-bottom: 1px solid rgba(240, 246, 252, 0.12);
+  background: rgba(13, 17, 23, 0.88);
+}
+.site-bar a {
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b1bac4;
+  font-size: 0.95rem;
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-bar a:hover { background: none; color: #f0f6fc; text-decoration: none; }
+.site-bar > :first-child { margin-right: auto; }
+.topbar.site-bar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid rgba(240, 246, 252, 0.12);
+  border-radius: 10px;
+  background: rgba(22, 27, 34, 0.6);
+  font-size: 1.1rem;
+}
+.topbar.site-bar button:hover { border-color: var(--book); }
+
+.math-bg #title {
+  width: fit-content;
+  background: linear-gradient(90deg, var(--book-2), var(--book));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.math-bg #title span { color: inherit; }
+
+.math-bg .primary { border-radius: 999px; }
+.math-bg .primary:not(:disabled) {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--book-2), var(--book));
+  color: #06131d;
+}
+.math-bg .primary:hover:not(:disabled) { filter: brightness(1.06); }
+.math-bg #start.primary {
+  min-height: 56px;
+  padding: 10px 30px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  box-shadow: 0 10px 30px rgba(var(--book-rgb), 0.28);
+}
+
+/* 矮螢幕（筆電、投影機）：壓縮選單，讓標題和開始鈕同時看得到 */
+@media (max-height: 800px) and (min-width: 700px) {
+  .math-bg .menu-body { gap: 10px; padding: 12px 16px 16px; }
+  .math-bg .menu-body h1.title { font-size: clamp(2rem, 7vw, 3.2rem); }
+  .math-bg .menu-body .hint { max-width: 60ch; font-size: 1.05rem; }
+  .math-bg .menu-body .big-btn { padding: 14px 40px; }
+}
+@media (max-height: 600px) and (min-width: 700px) {
+  .math-bg .menu-body { gap: 7px; padding-top: 8px; }
+  .math-bg .menu-body h1.title { font-size: 2.3rem; }
+  .math-bg .menu-body .hint { line-height: 1.5; }
+  .math-bg .menu-body .demo { font-size: 1.1rem; line-height: 1.35; }
+  .math-bg .menu-body .big-btn { padding: 10px 36px; }
+}
+
+/* 判定畫面放不下時從頂端排，別把「答對了！」切掉 */
+.math-bg > .verdict { justify-content: safe center; }

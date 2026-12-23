@@ -550,10 +550,12 @@ const gameEffects = (() => {
     const button = document.createElement('button');
     button.className = 'quiet';
     button.type = 'button';
+    button.title = '音效開關';
+    button.setAttribute('aria-label', '音效');
     try { setMuted(localStorage.getItem(storageKey) === '1'); } catch { /* 保留預設音效。 */ }
     function update() {
       button.setAttribute('aria-pressed', String(!muted));
-      button.textContent = muted ? '音效關' : '音效開';
+      button.textContent = muted ? '🔇' : '🔊';
     }
     button.addEventListener('click', () => {
       setMuted(!muted);

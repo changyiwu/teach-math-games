@@ -1,24 +1,26 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>次方大挑戰 - 國中數學遊戲場</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="從 29 題次方中隨機挑一題，10 秒內答出來就挑戰成功！">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0d1117;
       --bg-2: #161b22;
       --panel: rgba(22, 27, 34, 0.92);
       --line: rgba(240, 246, 252, 0.12);
       --text: #f0f6fc;
       --muted: #b1bac4;
-      --accent: #38bdf8;
-      --accent-2: #7dd3fc;
+      --accent: var(--book);
+      --accent-2: var(--book-2);
       --win: #3fb950;
       --lose: #f85149;
-      --cyan: #38bdf8;
+      --cyan: var(--book);
     }
 
     * { box-sizing: border-box; }
@@ -30,7 +32,7 @@
     }
 
     body {
-      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -124,7 +126,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 6px 24px rgba(245, 158, 11, 0.6));
+      filter: drop-shadow(0 6px 24px rgba(var(--book-rgb), 0.6));
     }
 
     /* 標題從畫面外重重砸下來，之後金光流動 */
@@ -137,7 +139,7 @@
     @keyframes titleSlam {
       0% { opacity: 0; transform: scale(4) rotate(-6deg); filter: blur(18px); }
       60% { opacity: 1; filter: blur(0) drop-shadow(0 0 40px rgba(255, 247, 214, 0.95)); }
-      100% { opacity: 1; transform: none; filter: drop-shadow(0 6px 24px rgba(245, 158, 11, 0.6)); }
+      100% { opacity: 1; transform: none; filter: drop-shadow(0 6px 24px rgba(var(--book-rgb), 0.6)); }
     }
 
     @keyframes goldFlow { to { background-position: -250% 0; } }
@@ -153,7 +155,7 @@
       font-weight: 900;
       letter-spacing: 0.08em;
       cursor: pointer;
-      box-shadow: 0 8px 0 #b45309, 0 0 60px rgba(251, 191, 36, 0.6);
+      box-shadow: 0 8px 0 #0369a1, 0 0 60px rgba(var(--book-rgb), 0.5);
       animation: breathe 2s ease-in-out infinite;
     }
 
@@ -276,7 +278,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 4px 18px rgba(245, 158, 11, 0.45));
+      filter: drop-shadow(0 4px 18px rgba(var(--book-rgb), 0.45));
     }
 
     .hint {
@@ -298,7 +300,7 @@
       font-weight: 900;
       letter-spacing: 0.05em;
       cursor: pointer;
-      box-shadow: 0 8px 0 #b45309, 0 14px 30px rgba(245, 158, 11, 0.4);
+      box-shadow: 0 8px 0 #0369a1, 0 14px 30px rgba(var(--book-rgb), 0.4);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
       animation: breathe 2.4s ease-in-out infinite;
     }
@@ -307,7 +309,7 @@
 
     .big-btn:active {
       transform: translateY(6px);
-      box-shadow: 0 2px 0 #b45309, 0 6px 16px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 2px 0 #0369a1, 0 6px 16px rgba(var(--book-rgb), 0.35);
     }
 
     .learn-link {
@@ -357,7 +359,7 @@
     .limit-ctl button:disabled { opacity: 0.35; cursor: default; }
 
     @keyframes breathe {
-      50% { box-shadow: 0 8px 0 #b45309, 0 14px 44px rgba(251, 191, 36, 0.7); }
+      50% { box-shadow: 0 8px 0 #0369a1, 0 14px 44px rgba(var(--book-rgb), 0.6); }
     }
 
     /* ---------- 出題 ---------- */
@@ -395,7 +397,7 @@
       font-weight: 900;
       line-height: 1;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 6px 30px rgba(34, 211, 238, 0.35);
+      text-shadow: 0 6px 30px rgba(var(--book-rgb), 0.35);
       animation: qIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
     }
 
@@ -428,7 +430,7 @@
       outline: none;
     }
 
-    .answer-form input:focus { border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.2); }
+    .answer-form input:focus { border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(var(--book-rgb), 0.2); }
 
     .keypad {
       display: grid;
@@ -603,7 +605,7 @@
     .tip {
       width: min(100%, 640px);
       padding: 16px 20px;
-      border: 1px solid rgba(34, 211, 238, 0.4);
+      border: 1px solid rgba(var(--book-rgb), 0.4);
       border-radius: 18px;
       background: var(--panel);
       text-align: left;
@@ -639,7 +641,7 @@
     }
   </style>
 </head>
-<body>
+<body class="math-bg">
   <canvas id="bg3d" aria-hidden="true"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
   <div id="rays" aria-hidden="true"></div>

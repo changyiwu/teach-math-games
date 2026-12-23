@@ -35,7 +35,7 @@
 .answer-review { padding: 0; margin: .6rem 0; list-style: none; }
 .answer-review li { padding: .35rem .55rem; border-inline-start: 3px solid var(--line); background: var(--canvas); line-height: 1.5; }
 .answer-review li + li { margin-top: .25rem; }
-.answer-review [data-correct="true"] { border-inline-start-color: var(--accent); }
+.answer-review [data-correct="true"] { border-inline-start-color: #3fb950; }
 .answer-review [data-correct="false"] { border-inline-start-color: #f87171; }
 
 .triangle-centers .study table { width: 100%; border-collapse: collapse; margin-block: .75rem; }

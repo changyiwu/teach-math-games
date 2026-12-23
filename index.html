@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css">
   <style>
     :root {
       color-scheme: dark;
@@ -35,7 +36,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.11), transparent 68%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       line-height: 1.6;
@@ -110,6 +111,7 @@
     }
 
     header {
+      position: relative;
       text-align: left;
       padding-bottom: 24px;
       margin-bottom: 22px;
@@ -152,6 +154,21 @@
       color: transparent;
     }
 
+    .hero-plot {
+      position: absolute;
+      right: 8px;
+      bottom: 14px;
+      width: min(36%, 340px);
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+    .hero-plot .axis, .hero-plot .ticks { stroke: rgba(240, 246, 252, 0.32); stroke-width: 1.5; }
+    .hero-plot .curve { stroke: #38bdf8; }
+    .hero-plot .slope { stroke: #fbbf24; }
+    .hero-plot .dot { fill: var(--bg); stroke: #f0f6fc; }
+    @media (max-width: 760px) { .hero-plot { display: none; } }
+
     header p { margin: 10px 0 0; color: var(--muted); font-size: 1.02rem; }
 
     .grid {
@@ -175,22 +192,32 @@
 
     .card:hover, .card:focus-visible {
       background: var(--surface-hover);
-      border-color: var(--accent-border);
+      border-color: rgba(var(--book-rgb), 0.6);
       outline: none;
     }
 
-    .card .icon { font-size: 2rem; line-height: 1; }
+    .card .icon {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border: 1px solid rgba(var(--book-rgb), 0.28);
+      border-radius: 14px;
+      background: rgba(var(--book-rgb), 0.12);
+      font-size: 1.65rem;
+      line-height: 1;
+    }
     .card h2 { margin: 14px 0 6px; font-size: 1.24rem; font-weight: 700; color: var(--text); }
     .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
     .card .unit {
       margin: 14px 0 0;
       padding: 8px 12px;
-      border-left: 3px solid var(--accent);
+      border-left: 3px solid var(--book);
       border-radius: 0 8px 8px 0;
-      background: rgba(56, 189, 248, 0.08);
+      background: rgba(var(--book-rgb), 0.08);
       font-size: 0.88rem;
     }
-    .card .unit dt { color: var(--accent-hover); font-weight: 700; font-size: 0.8rem; }
+    .card .unit dt { color: var(--book-2); font-weight: 700; font-size: 0.8rem; }
     .card .unit dd { margin: 0; color: var(--text); }
     .card .tag {
       display: inline-block;
@@ -203,7 +230,7 @@
       border: 1px solid var(--line);
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--accent-hover);
+      color: var(--book-2);
     }
 
     /* ── 冊別導航列 ── */
@@ -253,11 +280,11 @@
       outline: none;
     }
     .book-nav a.active {
-      border-color: var(--accent-border);
-      background: var(--elevated);
+      border-color: rgba(var(--book-rgb), 0.55);
+      background: rgba(var(--book-rgb), 0.14);
       color: var(--text);
     }
-    .book-nav a.active small { color: var(--accent-hover); }
+    .book-nav a.active small { color: var(--book-2); }
     .book-nav a.empty { opacity: 0.45; }
 
     .book { scroll-margin-top: 136px; margin-bottom: 44px; }
@@ -271,6 +298,14 @@
       font-size: 1.4rem;
       font-weight: 700;
       color: var(--text);
+    }
+    .book-title::before {
+      content: "";
+      align-self: center;
+      width: 6px;
+      height: 1.1em;
+      border-radius: 3px;
+      background: var(--book);
     }
     .book-title small { color: var(--subtle); font-size: 0.94rem; font-weight: 500; }
     .coming {
@@ -295,7 +330,7 @@
     footer a:hover { color: var(--accent-hover); text-decoration: underline; }
   </style>
 </head>
-<body>
+<body class="math-bg">
   <div class="topbar-shell">
     <div class="topbar-inner">
       <a href="index.html" class="brand-link">
@@ -311,22 +346,29 @@
       <div class="eyebrow">INTERACTIVE MATH GAMES</div>
       <h1>國中數學遊戲場</h1>
       <p>挑一個遊戲投在大螢幕挑戰，回家也能隨時練習。</p>
+      <svg class="hero-plot" viewBox="0 0 400 190" aria-hidden="true">
+        <path class="axis" d="M10 140H384M200 184V12M378 135l7 5-7 5M195 18l5-7 5 7"/>
+        <path class="ticks" d="M40 136v8M80 136v8M120 136v8M160 136v8M240 136v8M280 136v8M320 136v8M360 136v8M196 100h8M196 60h8"/>
+        <path class="curve" d="M100 20Q200 300 300 20"/>
+        <path class="slope" d="M60 170L350 25"/>
+        <circle class="dot a" cx="150" cy="125" r="6"/><circle class="dot b" cx="285.7" cy="57.1" r="6"/>
+      </svg>
     </header>
 
     <nav class="book-nav" aria-label="依冊別瀏覽">
       <ul>
-        <li><a href="#book-1">第1冊<small>七上</small></a></li>
-        <li><a href="#book-2">第2冊<small>七下</small></a></li>
-        <li><a href="#book-3">第3冊<small>八上</small></a></li>
-        <li><a href="#book-4">第4冊<small>八下</small></a></li>
-        <li><a href="#book-5">第5冊<small>九上</small></a></li>
-        <li><a href="#book-6">第6冊<small>九下</small></a></li>
+        <li><a href="#book-1" data-book="1">第1冊<small>七上</small></a></li>
+        <li><a href="#book-2" data-book="2">第2冊<small>七下</small></a></li>
+        <li><a href="#book-3" data-book="3">第3冊<small>八上</small></a></li>
+        <li><a href="#book-4" data-book="4">第4冊<small>八下</small></a></li>
+        <li><a href="#book-5" data-book="5">第5冊<small>九上</small></a></li>
+        <li><a href="#book-6" data-book="6">第6冊<small>九下</small></a></li>
       </ul>
     </nav>
 
     <main>
       <!-- 新遊戲：在專案根目錄新增子資料夾後，於對應冊別的 .grid 內複製一張卡片 -->
-      <section class="book" id="book-1">
+      <section class="book" id="book-1" data-book="1">
         <h2 class="book-title">第1冊 <small>七上</small></h2>
         <div class="grid">
           <a class="card" href="power-challenge/">
@@ -355,7 +397,7 @@
         </div>
       </section>
 
-      <section class="book" id="book-2">
+      <section class="book" id="book-2" data-book="2">
         <h2 class="book-title">第2冊 <small>七下</small></h2>
         <div class="grid">
           <a class="card" href="expression-simplify/">
@@ -416,7 +458,7 @@
         </div>
       </section>
 
-      <section class="book" id="book-3">
+      <section class="book" id="book-3" data-book="3">
         <h2 class="book-title">第3冊 <small>八上</small></h2>
         <div class="grid">
           <a class="card" href="area-puzzle/">
@@ -461,7 +503,7 @@
         </div>
       </section>
 
-      <section class="book" id="book-4">
+      <section class="book" id="book-4" data-book="4">
         <h2 class="book-title">第4冊 <small>八下</small></h2>
         <div class="grid">
           <a class="card" href="sequence-fill/">
@@ -514,7 +556,7 @@
         </div>
       </section>
 
-      <section class="book" id="book-5">
+      <section class="book" id="book-5" data-book="5">
         <h2 class="book-title">第5冊 <small>九上</small></h2>
         <div class="grid">
           <a class="card" href="similarity-match/index.html">
@@ -540,7 +582,7 @@
         </div>
       </section>
 
-      <section class="book" id="book-6">
+      <section class="book" id="book-6" data-book="6">
         <h2 class="book-title">第6冊 <small>九下</small></h2>
         <div class="grid">
           <a class="card" href="quadratic-intersections/index.html">

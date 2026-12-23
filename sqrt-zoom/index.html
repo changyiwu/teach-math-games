@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="3">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,8 +7,10 @@
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="用十分逼近法在數線上找出根號的位置：先點落在哪兩個整數之間，放大後再點小數第一位、第二位；也有剛好開得盡的根號與數線找點題。">
   <link rel="stylesheet" href="../assets/game-effects.css">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0d1117;
       --bg-2: #161b22;
       --panel: rgba(22, 27, 34, 0.92);
@@ -16,17 +18,17 @@
       --line: rgba(240, 246, 252, 0.12);
       --text: #f0f6fc;
       --muted: #b1bac4;
-      --accent: #38bdf8;
-      --accent-2: #7dd3fc;
+      --accent: var(--book);
+      --accent-2: var(--book-2);
       --win: #3fb950;
       --lose: #f85149;
-      --cyan: #38bdf8;
+      --cyan: var(--book);
     }
 
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; }
     body {
-      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -90,17 +92,17 @@
     .seg { display: flex; flex-wrap: wrap; justify-content: center; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--panel); }
     .seg button { border: 0; background: transparent; color: var(--muted); padding: 9px 16px; font-size: 1rem; cursor: pointer; font-family: inherit; }
     .seg button + button { border-left: 1px solid var(--line); }
-    .seg button[aria-pressed="true"] { background: rgba(245, 158, 11, 0.18); color: var(--accent-2); }
+    .seg button[aria-pressed="true"] { background: rgba(var(--book-rgb), 0.18); color: var(--accent-2); }
     .level-note { margin: -6px 0 0; color: var(--muted); font-size: 0.9rem; max-width: 46ch; line-height: 1.6; }
     .big-btn {
       margin-top: 4px; padding: 18px 44px; border: 0; border-radius: 999px;
-      background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #231a05;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #06131d;
       font-size: clamp(1.2rem, 3.4vw, 1.9rem); font-weight: 800; font-family: inherit; cursor: pointer;
-      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 10px 30px rgba(var(--book-rgb), 0.3);
     }
     .big-btn:hover { filter: brightness(1.06); }
     .big-btn:active { transform: translateY(2px); }
-    .learn-link { color: var(--cyan); text-decoration: none; font-size: 1rem; border-bottom: 1px dashed rgba(34, 211, 238, 0.5); padding-bottom: 2px; }
+    .learn-link { color: var(--cyan); text-decoration: none; font-size: 1rem; border-bottom: 1px dashed rgba(var(--book-rgb), 0.5); padding-bottom: 2px; }
     .learn-link:hover { color: var(--accent-2); border-color: var(--accent-2); }
     .keys { color: var(--muted); font-size: 0.85rem; opacity: 0.8; }
     .keys kbd {
@@ -139,7 +141,7 @@
     .line-box { width: 100%; flex: 0 1 auto; min-height: 0; display: flex; justify-content: center; }
     .line-box svg { width: 100%; max-height: 56vh; display: block; }
     .line-box .iv { cursor: pointer; }
-    .line-box .iv:hover rect.hit { fill: rgba(34, 211, 238, 0.14); }
+    .line-box .iv:hover rect.hit { fill: rgba(var(--book-rgb), 0.14); }
     .line-box .tk { cursor: pointer; }
     .line-box .tk:hover rect { stroke: #22d3ee; }
     .zoomer { transition: transform 0.6s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.6s; transform-origin: 0 0; }
@@ -208,7 +210,7 @@
     }
   </style>
 </head>
-<body data-view="menu">
+<body class="math-bg" data-view="menu">
 
   <section class="screen" id="menu">
     <header class="topbar">

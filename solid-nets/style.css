@@ -48,7 +48,7 @@
 
 .net-card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .net-card:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
-.net-card:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: rgba(56, 189, 248, 0.12); }
+.net-card:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: rgba(var(--book-rgb), 0.12); }
 .net-card-top { display: flex; align-items: center; justify-content: space-between; padding: .08rem .08rem .35rem; }
 .net-letter { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: .45rem; background: #21262d; color: var(--ink); font-size: 1.05rem; font-weight: 850; }
 .check-mark { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border: 2px solid rgba(240, 246, 252, 0.35); border-radius: .4rem; }

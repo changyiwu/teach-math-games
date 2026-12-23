@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="3">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>讀圖小抄 - 讀圖贏過幾人</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="累積次數、累積相對次數分配折線圖怎麼讀：點在組上限、從 0 開始；未滿、以上（含）、某一段、贏過幾人的算法，兩班比較與常見錯誤對照表。">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0d1117;
       --bg-2: #161b22;
       --panel: rgba(22, 27, 34, 0.92);
@@ -15,17 +17,17 @@
       --line: rgba(240, 246, 252, 0.12);
       --text: #f0f6fc;
       --muted: #b1bac4;
-      --accent: #38bdf8;
-      --accent-2: #7dd3fc;
+      --accent: var(--book);
+      --accent-2: var(--book-2);
       --win: #3fb950;
       --lose: #f85149;
-      --cyan: #38bdf8;
+      --cyan: var(--book);
       --pink: #f9a8d4;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh;
-      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       line-height: 1.6; -webkit-tap-highlight-color: transparent;
@@ -36,7 +38,7 @@
     .home:hover { color: var(--text); }
     .actions { margin-left: auto; display: flex; gap: 10px; }
     .btn { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); font-family: inherit; font-size: 0.98rem; text-decoration: none; cursor: pointer; }
-    .btn-play { border: 0; background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #231a05; font-weight: 800; }
+    .btn-play { border: 0; background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #06131d; font-weight: 800; }
     .btn-play:hover { filter: brightness(1.06); }
     h1 { margin: 0 0 6px; font-size: clamp(1.8rem, 5vw, 2.8rem); background: linear-gradient(90deg, var(--accent-2), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .lead { margin: 0 0 28px; color: var(--muted); }
@@ -70,7 +72,7 @@
     footer a { color: var(--cyan); }
   </style>
 </head>
-<body>
+<body class="math-bg math-bg-quiet">
   <div class="wrap">
     <header class="topbar">
       <a class="home" href="../index.html">← 回遊戲大廳</a>

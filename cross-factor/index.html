@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-book="3">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,8 +7,10 @@
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="把數字磚填進十字的四格，看兩端、湊中間，用十字交乘法把二次多項式因式分解；也有要先提出 −1 或公因數、或是根本不能分解的題目。">
   <link rel="stylesheet" href="../assets/game-effects.css">
+  <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0d1117;
       --bg-2: #161b22;
       --panel: rgba(22, 27, 34, 0.92);
@@ -16,18 +18,18 @@
       --line: rgba(240, 246, 252, 0.12);
       --text: #f0f6fc;
       --muted: #b1bac4;
-      --accent: #38bdf8;
-      --accent-2: #7dd3fc;
+      --accent: var(--book);
+      --accent-2: var(--book-2);
       --win: #3fb950;
       --lose: #f85149;
-      --cyan: #38bdf8;
+      --cyan: var(--book);
       --pink: #f9a8d4;
     }
 
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; }
     body {
-      background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -85,17 +87,17 @@
     .seg { display: flex; flex-wrap: wrap; justify-content: center; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--panel); }
     .seg button { border: 0; background: transparent; color: var(--muted); padding: 9px 16px; font-size: 1rem; cursor: pointer; font-family: inherit; }
     .seg button + button { border-left: 1px solid var(--line); }
-    .seg button[aria-pressed="true"] { background: rgba(245, 158, 11, 0.18); color: var(--accent-2); }
+    .seg button[aria-pressed="true"] { background: rgba(var(--book-rgb), 0.18); color: var(--accent-2); }
     .level-note { margin: -6px 0 0; color: var(--muted); font-size: 0.9rem; max-width: 46ch; line-height: 1.6; }
     .big-btn {
       margin-top: 4px; padding: 18px 44px; border: 0; border-radius: 999px;
-      background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #231a05;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #06131d;
       font-size: clamp(1.2rem, 3.4vw, 1.9rem); font-weight: 800; font-family: inherit; cursor: pointer;
-      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 10px 30px rgba(var(--book-rgb), 0.3);
     }
     .big-btn:hover { filter: brightness(1.06); }
     .big-btn:active { transform: translateY(2px); }
-    .learn-link { color: var(--cyan); text-decoration: none; font-size: 1rem; border-bottom: 1px dashed rgba(34, 211, 238, 0.5); padding-bottom: 2px; }
+    .learn-link { color: var(--cyan); text-decoration: none; font-size: 1rem; border-bottom: 1px dashed rgba(var(--book-rgb), 0.5); padding-bottom: 2px; }
     .learn-link:hover { color: var(--accent-2); border-color: var(--accent-2); }
     .keys { color: var(--muted); font-size: 0.85rem; opacity: 0.8; }
     .keys kbd {
@@ -150,7 +152,7 @@
       font-variant-numeric: tabular-nums; transition: border-color 0.15s, box-shadow 0.15s;
     }
     .slot.filled { border-style: solid; border-color: rgba(148, 163, 184, 0.6); background: var(--card); }
-    .slot.sel { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25); }
+    .slot.sel { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(var(--book-rgb), 0.25); }
     .slot.fixed { cursor: default; border-style: solid; opacity: 0.85; }
     .slot .ph { color: var(--muted); font-weight: 600; font-size: 0.7em; }
     .slot.L1, .slot.L2 { color: #bbf7d0; }
@@ -182,8 +184,8 @@
       font-family: inherit; font-size: clamp(1rem, 2.6vw, 1.25rem); cursor: pointer;
     }
     .act:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
-    .act.go { border: 0; background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #231a05; font-weight: 800; padding: 12px 30px; }
-    .act.go:hover:not(:disabled) { color: #231a05; filter: brightness(1.06); }
+    .act.go { border: 0; background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #06131d; font-weight: 800; padding: 12px 30px; }
+    .act.go:hover:not(:disabled) { color: #06131d; filter: brightness(1.06); }
     .act.no { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
     .act:disabled { opacity: 0.4; cursor: default; }
     .msg { min-height: 1.4em; font-size: clamp(0.95rem, 2.2vw, 1.1rem); text-align: center; color: var(--accent-2); }
@@ -246,7 +248,7 @@
     }
   </style>
 </head>
-<body data-view="menu">
+<body class="math-bg" data-view="menu">
 
   <section class="screen" id="menu">
     <header class="topbar">

@@ -6,10 +6,9 @@
   --ink: #f0f6fc;
   --muted: #b1bac4;
   --line: rgba(240, 246, 252, 0.12);
-  --green: #38bdf8;
+  --green: var(--book);
   --grid: rgba(240, 246, 252, 0.12);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Noto Sans TC', 'Segoe UI', sans-serif;
-  background: var(--paper);
   color: var(--ink);
 }
 
@@ -19,14 +18,14 @@ body {
   margin: 0;
   min-width: 280px;
   min-height: 100vh;
-  background: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(56, 189, 248, 0.10), transparent 68%), var(--paper);
+  background: var(--paper);
 }
 h1, h2, h3, p, figure { margin: 0; }
 button, select { font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled, button[aria-disabled="true"] { cursor: default; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--book); outline-offset: 3px; }
 [tabindex="-1"]:focus { outline: none; }
 
 .shell { width: min(100% - 48px, 1200px); margin: 0 auto; }
@@ -57,11 +56,11 @@ a { color: inherit; }
   gap: 8px;
 }
 .quiet { background: transparent; color: var(--muted); }
-.quiet:hover, .modes button:hover, .choices button:hover { background: #1c232d; border-color: rgba(56, 189, 248, 0.45); color: var(--ink); }
+.quiet:hover, .modes button:hover, .choices button:hover { background: #1c232d; border-color: rgba(var(--book-rgb), 0.45); color: var(--ink); }
 .primary { background: var(--green); border-color: var(--green); color: #08111b; }
-.primary:hover { background: #7dd3fc; border-color: #7dd3fc; }
+.primary:hover { background: var(--book-2); border-color: var(--book-2); }
 .primary:disabled { background: var(--elevated); border-color: var(--line); color: #8b949e; }
-.unit { color: #7dd3fc; font-weight: 700; }
+.unit { color: var(--book-2); font-weight: 700; }
 .segment { text-decoration: overline; }
 
 .menu {
@@ -86,9 +85,9 @@ a { color: inherit; }
 .modes strong { font-size: 1.1rem; }
 .modes span { color: var(--muted); font-weight: 500; margin-top: 3px; }
 .modes button[aria-pressed="true"], .choices button[aria-pressed="true"], .quiet[aria-pressed="true"] {
-  background: rgba(56, 189, 248, 0.14);
+  background: rgba(var(--book-rgb), 0.14);
   border-color: var(--green);
-  color: #7dd3fc;
+  color: var(--book-2);
   box-shadow: inset 0 0 0 1px var(--green);
 }
 .menu-actions { flex-wrap: wrap; }
@@ -133,7 +132,7 @@ a { color: inherit; }
 .board h3 {
   justify-self: start;
   padding: 0 8px;
-  color: #7dd3fc;
+  color: var(--book-2);
   font: 750 1.16rem/1.25 Georgia, serif;
 }
 .diagram {
