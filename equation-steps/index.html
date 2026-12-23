@@ -572,9 +572,13 @@
       <h1 class="title">移項闖關</h1>
       <p class="unit" style="margin:0 0 8px;opacity:.75;font-size:.95rem">📘 第1冊・第3章 一元一次方程式・第2節 一元一次方程式</p>
       <p class="hint">每一步從四個操作裡挑一個，<span class="limit-val">20</span> 秒內把方程式變成 <strong>x = □</strong>。選錯會變紅並告訴你為什麼，可以馬上重選；<strong>步數越少越好</strong>。</p>
-      <div class="demo">5x + 3 = 18<small>⬇ 兩邊同減 3</small>5x = 15<small>⬇ 兩邊同除以 5</small>x = 3</div>
+      <div class="demo" id="demo"></div>
 
       <div class="ctl-row">
+        <div class="seg" id="way" role="group" aria-label="寫法">
+          <button type="button" data-way="move" aria-pressed="true">移項</button>
+          <button type="button" data-way="both" aria-pressed="false">等量公理</button>
+        </div>
         <div class="seg" id="level" role="group" aria-label="難度">
           <button type="button" data-level="basic" aria-pressed="true">基礎・一步</button>
           <button type="button" data-level="adv" aria-pressed="false">進階・兩三步</button>
@@ -660,6 +664,12 @@
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   let level = LEVELS[load('es-level')] ? load('es-level') : 'basic';
+  /* 寫法：move 移項（預設）、both 等量公理 */
+  let way = load('es-way') === 'both' ? 'both' : 'move';
+  const DEMO = {
+    move: '5x + 3 = 18<small>⬇ 把 +3 移到右邊，變成 −3</small>5x = 18 − 3 = 15<small>⬇ 把 ×5 移到右邊，變成 ÷5</small>x = 15 ÷ 5 = 3',
+    both: '5x + 3 = 18<small>⬇ 兩邊同減 3</small>5x = 15<small>⬇ 兩邊同除以 5</small>x = 3'
+  };
   const limits = {};
   Object.keys(LEVELS).forEach(k => {
     limits[k] = clampLimit(parseInt(load('es-limit-' + k), 10) || LEVELS[k].def);
@@ -946,8 +956,152 @@
     return M;
   }
 
+  /* ── 移項寫法的操作 ───────────────────────
+     和等量公理走的是同一條路，只是按鈕寫成「把 +3 移到右邊，變成 −3」。
+     mid  移過去、還沒計算的那一行（5x = 18 − 3），讓變號看得見
+     key  忘了變號（或乘除沒有互換）的錯誤，一定會出現在選項裡
+     錯誤選項都代入正解檢查，數字湊巧也成立的不出。
+  ───────────────────────────────────── */
+  function solve(st) {
+    const e = both(st, expandSide);
+    return qdv(qa(e.R.b, qn(e.L.b)), qa(e.L.a, qn(e.R.a)));
+  }
+  const plusX = c => (c.n < 0 ? ` ${MINUS} ` : ' + ') + xTerm(qabs(c));
+  // cx + d 後面再接一個移過來的數 e
+  const tail = (c, d, e) => (qz(c) && qz(d) ? fmtNum(e) : linHTML(c, d) + plusC(e));
+  const goLabel = (from, to, dir = '右') => `把 ${from} 移到${dir}邊，變成 ${to}`;
+  const stayLabel = (from, dir = '右') => `把 ${from} 移到${dir}邊，還是 ${from}`;
+  function good(label, why, next, mid) {
+    const p = parts(next);
+    return { label, kind: 'good', why, next, mid: mid && (mid.l !== p.l || mid.r !== p.r) ? mid : null };
+  }
+
+  function linMovesT(st) {
+    const a = st.L.a, b = st.L.b, c = st.R.a, d = st.R.b;
+    const x = solve(st);
+    const M = [];
+    // lv、rv：錯誤那一行代入正解後左右兩邊的值
+    const bad = (label, l, r, lv, rv, why, key) => { if (!qeq(lv, rv)) M.push({ label, kind: 'bad', wrong: { l, r }, why, key: !!key }); };
+    // 沒有算錯、但越搬越亂
+    const messy = (label, l, r, why) => M.push({ label, kind: 'bad', wrong: { l, r }, why });
+    const ax = qm(a, x), rhs = qa(qm(c, x), d), nb = qn(b);
+    const flip = v => (v.n > 0 ? '加變減' : '減變加');
+
+    if (!qz(c)) {
+      M.push(good(goLabel(sx(c), sx(qn(c)), '左'),
+        `<em>${sx(c)}</em> 移到左邊變成 <em>${sx(qn(c))}</em>（${flip(c)}），x 項集中到左邊。`,
+        both(st, s => addSide(s, qn(c), ZERO)),
+        { l: xTerm(a) + plusX(qn(c)) + plusC(b), r: fmtNum(d) }));
+      bad(stayLabel(sx(c), '左'), xTerm(a) + plusX(c) + plusC(b), fmtNum(d),
+        qa(qa(ax, qm(c, x)), b), d,
+        `<em>忘了變號</em>！${sx(c)} 移到左邊要變成 <em>${sx(qn(c))}</em>（${flip(c)}）。`, true);
+    }
+    if (!qz(b)) {
+      M.push(good(goLabel(sn(b), sn(nb)),
+        `<em>${sn(b)}</em> 移到右邊變成 <em>${sn(nb)}</em>（${flip(b)}）${qz(c) ? '' : '，數字集中到右邊'}。`,
+        both(st, s => addSide(s, ZERO, nb)),
+        { l: xTerm(a), r: tail(c, d, nb) }));
+      bad(stayLabel(sn(b)), xTerm(a), tail(c, d, b), ax, qa(rhs, b),
+        `<em>忘了變號</em>！${sn(b)} 移到右邊要變成 <em>${sn(nb)}</em>（${flip(b)}）。`, true);
+    }
+    if (!qz(c) || !qz(b)) {
+      if (!qz(d)) {
+        const dt = qz(c) ? fmtNum(d) : sn(d);
+        messy(goLabel(dt, sn(qn(d)), '左'), linHTML(a, b) + plusC(qn(d)), qz(c) ? '0' : xTerm(c),
+          `變號沒錯，但把數字搬到 x 那一邊會更亂。目標是 <em>x 項留在左邊、數字全搬到右邊</em>。`);
+      }
+      if (!qz(c)) {
+        messy(goLabel(xTerm(a), sx(qn(a))), qz(b) ? '0' : fmtNum(b), linHTML(c, d) + plusX(qn(a)),
+          `變號沒錯，但左邊的 x 不見了。目標是 <em>x 項留在左邊、數字全搬到右邊</em>。`);
+      } else {
+        const ab = qabs(b);
+        if (qi(a) && Math.abs(a.n) > 1) {
+          bad(goLabel('×' + numP(a), '÷' + numP(a)), 'x' + plusC(b), `${fmtNum(d)} ÷ ${numP(a)}`,
+            qa(x, b), qdv(d, a),
+            `左邊還有 <em>${sn(b)}</em>，它沒有乘 ${numP(a)}，不能只把 ${fmtNum(d)} 除以 ${numP(a)}。先移 ${sn(b)}。`);
+        }
+        if (!qeq(ab, ONE)) {
+          bad(goLabel(sn(b), '÷' + fmtAbs(b)), xTerm(a), `${fmtNum(d)} ÷ ${fmtAbs(b)}`, ax, qdv(d, ab),
+            `${sn(b)} 是<em>加減</em>，移過去是${flip(b)}，要變成 <em>${sn(nb)}</em>，不是變成除。`);
+        }
+        bad(goLabel(sn(b), '×' + fmtAbs(b)), xTerm(a), `${fmtNum(d)} × ${fmtAbs(b)}`, ax, qm(d, ab),
+          `${sn(b)} 是<em>加減</em>，移過去是${flip(b)}，要變成 <em>${sn(nb)}</em>，不是變成乘。`);
+        const s = qa(a, b);
+        if (!qz(s)) {
+          bad(`把 ${linHTML(a, b)} 合併成 ${xTerm(s)}`, xTerm(s), fmtNum(d), qm(s, x), d,
+            `${xTerm(a)} 有 x、${fmtAbs(b)} 沒有 x，<em>不是同類項</em>，不能合併。要把 ${sn(b)} 移到右邊。`);
+        }
+      }
+      return M;
+    }
+
+    /* ax = d：係數移過去，乘變除、除變乘 */
+    const byDiv = qi(a);                       // 5x 是乘 5；x/5 是除以 5
+    const k = byDiv ? a : Q(a.d);
+    if (!byDiv && a.n !== 1) return linMoves(st);
+    const [op, inv, rule] = byDiv ? ['×', '÷', '乘變除'] : ['÷', '×', '除變乘'];
+    const calc = (sym, q) => (sym === '÷' ? qdv(d, q) : qm(d, q));
+    const from = op + numP(k), nk = qn(k), ds = fmtNum(d);
+    M.push(good(goLabel(from, inv + numP(k)),
+      `${xTerm(a)} 是 x <em>${byDiv ? '乘' : '除以'} ${numP(k)}</em>，移到右邊變成<em>${byDiv ? '除以' : '乘'} ${numP(k)}</em>（${rule}）。`,
+      { L: lin(1, 0), R: lin(0, x) }, { l: 'x', r: `${ds} ${inv} ${numP(k)}` }));
+    bad(stayLabel(from), 'x', `${ds} ${op} ${numP(k)}`, x, calc(op, k),
+      `<em>乘除沒有互換</em>！${from} 移到右邊要變成 <em>${inv}${numP(k)}</em>（${rule}）。`, true);
+    [nk, k].forEach(v => bad(goLabel(from, sn(v)), 'x', ds + plusC(v), x, qa(d, v),
+      `${xTerm(a)} 是 x <em>${byDiv ? '乘' : '除以'}</em> ${numP(k)}，不是加減。移過去是${rule}，要變成 <em>${inv}${numP(k)}</em>。`));
+    bad(goLabel(from, inv + numP(nk)), 'x', `${ds} ${inv} ${numP(nk)}`, x, calc(inv, nk),
+      `${rule}只換運算，<em>數字的正負不變</em>：要變成 <em>${inv}${numP(k)}</em>。變號是加減移項才用的。`);
+    if (byDiv && qi(d) && Math.abs(d.n) > 1) {
+      bad(`把 ${xTerm(a)} = ${ds} 寫成 x = ${fmtNum(a)} ÷ ${numP(d)}`, 'x', `${fmtNum(a)} ÷ ${numP(d)}`, x, qdv(a, d),
+        `除反了！要除以的是 <em>x 前面的係數 ${numP(a)}</em>：x = ${ds} ÷ ${numP(a)}。`);
+    }
+    return M;
+  }
+
+  /* 括號外面的 m，單邊括號與去分母之後共用 */
+  function parMovesT(st) {
+    const m = Q(st.L.m), p = st.L.b, x = solve(st);
+    const single = st.R.t === 'lin';
+    const inner = linHTML(st.L.a, p), rs = sideHTML(st.R);
+    const iv = qa(qm(st.L.a, x), p), rv = evalSide(st.R, x);
+    const exp = both(st, expandSide);
+    const M = [];
+    const bad = (label, l, r, lv, rv2, why, key) => { if (!qeq(lv, rv2)) M.push({ label, kind: 'bad', wrong: { l, r }, why, key: !!key }); };
+    if (single && isMul(st.R.b, m)) {
+      M.push(good(goLabel('×' + numP(m), '÷' + numP(m)),
+        `括號外面<em>乘 ${numP(m)}</em>，移到右邊變成<em>除以 ${numP(m)}</em>（乘變除），括號就能拿掉。`,
+        both(st, s => mulSide(s, qdv(ONE, m))), { l: inner, r: `${rs} ÷ ${numP(m)}` }));
+      M.push({ label: '去括號（分配律）', kind: 'detour', next: exp,
+        why: `可以！用分配律得到 ${eqText(exp)}。不過 ${rs} 剛好能被 ${numP(m)} 整除，先把 ×${numP(m)} 移過去會<em>少一步</em>。` });
+    } else {
+      M.push({ label: single ? '去括號（分配律）' : '去括號、合併同類項', kind: 'good', next: exp,
+        why: '用分配律把括號拆開' + (single ? '。' : '，右邊的常數順便合併。') });
+      if (!single) {
+        M.push({ label: goLabel('×' + numP(m), '÷' + numP(m)), kind: 'bad',
+          wrong: { l: inner, r: F(rs, fmtNum(m)) },
+          why: `右邊 ${rs} 不能整個被 ${numP(m)} 整除，又會冒出分數。分母才剛去掉，<em>先去括號</em>再移項。` });
+      }
+    }
+    if (single) {
+      bad(stayLabel('×' + numP(m)), inner, `${rs} × ${numP(m)}`, iv, qm(rv, m),
+        `<em>乘除沒有互換</em>！×${numP(m)} 移到右邊要變成 <em>÷${numP(m)}</em>（乘變除）。`, true);
+    }
+    bad(goLabel('×' + numP(m), sn(qn(m))), inner, rs + plusC(qn(m)), iv, qa(rv, qn(m)),
+      `${numP(m)} 是<em>乘</em>在括號外面，不是加減，移過去不會變成 ${sn(qn(m))}。`);
+    bad(goLabel(sn(p), sn(qn(p))), xTerm(qm(m, st.L.a)), rs + plusC(qn(p)), qm(qm(m, st.L.a), x), qa(rv, qn(p)),
+      `${sn(p)} 被包在括號裡，外面還乘著 ${numP(m)}，<em>不能直接移出來</em>。先處理括號。`);
+    bad(goLabel('×' + numP(m), sn(m)), inner, rs + plusC(m), iv, qa(rv, m),
+      `${numP(m)} 是<em>乘</em>在括號外面，不是加減，移過去不會變成 ${sn(m)}。`);
+    return M;
+  }
+
   function movesFor(st) {
-    if (st.L.t === 'frc') return frcMoves(st);
+    if (st.L.t === 'frc') return frcMoves(st);   // 去分母本來就是等量公理，兩種寫法相同
+    if (way === 'move') {
+      const M = st.L.t === 'par' ? parMovesT(st) : linMovesT(st);
+      if (M.length < 4) M.push(mkMul(st, ZERO, 'bad', WHY_ZERO));   // 5x = 0 這類題，錯誤選項不夠時補
+      return M;
+    }
     if (st.L.t === 'par' && st.R.t === 'par') return parParMoves(st);
     if (st.L.t === 'par') return parMoves(st);
     return linMoves(st);
@@ -958,6 +1112,7 @@
     const seen = new Set(), out = [];
     const take = mv => { if (mv && !seen.has(mv.label)) { seen.add(mv.label); out.push(mv); } };
     moves.filter(m => m.kind !== 'bad').forEach(take);
+    moves.filter(m => m.key).forEach(take);
     const bad = moves.filter(m => m.kind === 'bad');
     const generic = bad.filter(m => /^兩邊同乘 [023]$/.test(m.label));
     const special = shuffle(bad.filter(m => !generic.includes(m)));
@@ -975,7 +1130,7 @@
     for (let i = 0; i < 12 && !isSolved(st); i++) {
       const mv = movesFor(st).find(m => m.kind === 'good');
       if (!mv) break;
-      path.push({ label: mv.label, kind: 'good', st: mv.next });
+      path.push({ label: mv.label, kind: 'good', st: mv.next, mid: mv.mid });
       st = mv.next;
     }
     return path;
@@ -1099,6 +1254,12 @@
     });
     paintLimit();
   }
+  function paintWay() {
+    document.querySelectorAll('#way button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.way === way));
+    });
+    $('demo').innerHTML = DEMO[way];
+  }
   function paintMute() {
     const label = muted ? '🔇' : '🔊';
     $('mute').textContent = label;
@@ -1210,9 +1371,10 @@
 
     if (mv.kind === 'detour') cur.detours += 1;
     cur.st = mv.next;
-    cur.hist.push({ kind: mv.kind, label: mv.label, p: parts(cur.st) });
+    cur.hist.push({ kind: mv.kind, label: mv.label, p: parts(cur.st), mid: mv.mid });
     board.querySelectorAll('.ln.cur').forEach(el => el.classList.remove('cur', 'new'));
     board.appendChild(noteEl(mv.label, mv.kind, 'new'));
+    if (mv.mid) board.appendChild(lineEl(mv.mid, 'new'));
     const solved = isSolved(cur.st);
     board.appendChild(lineEl(parts(cur.st), solved ? 'cur done' : 'cur new'));
     showFb((mv.kind === 'detour' ? '△ ' : '✓ ') + mv.why, mv.kind);
@@ -1247,8 +1409,11 @@
     box.appendChild(lineEl(start, ''));
     entries.forEach((h, idx) => {
       box.appendChild(noteEl(h.label, h.kind, ''));
+      // 左邊沒變就併成一行（7x = −3 − 11 = −14），結算表才不會太長
+      const join = h.mid && h.mid.l === h.p.l;
+      if (h.mid && !join) box.appendChild(lineEl(h.mid, ''));
       const last = idx === entries.length - 1;
-      box.appendChild(lineEl(h.p, h.kind === 'bad' ? 'bad' : (last && h.solved ? 'done' : '')));
+      box.appendChild(lineEl(join ? { l: h.p.l, r: `${h.mid.r} = ${h.p.r}` } : h.p, h.kind === 'bad' ? 'bad' : (last && h.solved ? 'done' : '')));
     });
     return box;
   }
@@ -1294,7 +1459,7 @@
     if (!win || cur.detours > 0) {   // 只走錯過的話，自己的過程扣掉紅線就是最短走法，不必重列
       best.insertAdjacentHTML('beforeend', '<h3>最短走法</h3>');
       best.appendChild(miniBoard(start, cur.best.map((b, i) => ({
-        kind: 'good', label: b.label, p: parts(b.st), solved: i === cur.best.length - 1
+        kind: 'good', label: b.label, mid: b.mid, p: parts(b.st), solved: i === cur.best.length - 1
       }))));
     }
 
@@ -1324,6 +1489,14 @@
       limits[level] = clampLimit(limits[level] + Number(b.dataset.step));
       store('es-limit-' + level, String(limits[level]));
       paintLimit();
+    });
+  });
+
+  document.querySelectorAll('#way button').forEach(b => {
+    b.addEventListener('click', () => {
+      way = b.dataset.way;
+      store('es-way', way);
+      paintWay();
     });
   });
 
@@ -1378,12 +1551,13 @@
   /* ── 初始 ───────────────────────────── */
   paintScore();
   paintLevel();
+  paintWay();
   paintMute();
   gameEffects.setMuted(muted);
   gameEffects.opening(document.querySelector('h1.title').textContent, $('start'), 'algebra');
 
   // 自動檢查用（瀏覽器主控台可呼叫），不影響遊戲
-  window.__equationSteps = { GEN, movesFor, isSolved, evalSide, eqText, pickButtons, parts };
+  window.__equationSteps = { GEN, movesFor, isSolved, evalSide, eqText, pickButtons, parts, solve, bestPath };
 })();
 </script>
 </body>
