@@ -84,6 +84,28 @@
 }
 .site-bar a:hover { background: none; color: #f0f6fc; text-decoration: none; }
 .site-bar > :first-child { margin-right: auto; }
+.site-bar a.play {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--book-2), var(--book));
+  color: #06131d;
+  font-weight: 800;
+}
+.site-bar a.play:hover { color: #06131d; filter: brightness(1.06); }
+
+/* 幾何類小抄頁的標題，與其他小抄頁同一種漸層字 */
+.study h1,
+.learn h1,
+.learn-page h1 {
+  width: fit-content;
+  background: linear-gradient(90deg, var(--book-2), var(--book));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .topbar.site-bar button {
   display: grid;
   place-items: center;

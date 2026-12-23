@@ -194,7 +194,6 @@ canvas {
 .learn-page h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); }
 .learn-page h2 { margin: 24px 0 12px; font-size: clamp(1.3rem, 3vw, 1.75rem); }
 .learn-page .lead { max-width: none; }
-.learn-page .primary { margin-top: 6px; }
 .learn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .learn-page article { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
 .learn-page h3 { font-size: 1.1rem; margin-bottom: 6px; color: var(--mint); }
