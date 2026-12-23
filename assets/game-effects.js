@@ -259,17 +259,6 @@ const gameEffects = (() => {
     introBus = null;
   }
 
-  // 次方大挑戰答對時的煙火：一聲悶悶的「啵」加幾顆亮音，跟著答題音效一起停
-  function burst() {
-    if (!answerBus || muted) return;
-    playOn(answerBus, () => {
-      const pan = Math.random() * 1.2 - .6;
-      voice(210, 0, .22, .13, { slideTo: 75, pan });
-      noise(0, .3, .06, { type: 'lowpass', freq: 1800, freqEnd: 250, pan });
-      shimmer(.08, .4, 3, .016);
-    });
-  }
-
   /* ── 開場畫面 ──
      圖形都照正確的數學關係畫：交點、重心、切點、直徑所對的圓周角都算過座標。 */
   const drawn = (tag, attributes, at = 0, kind = '') =>
@@ -541,5 +530,5 @@ const gameEffects = (() => {
   }
 
   return { opening, countdown, elapsed, showElapsed, prepareAudio, setMuted, tone, answer, stopAnswer,
-    fillHeading, openingSound, stopOpening, burst, addSoundToggle };
+    fillHeading, openingSound, stopOpening, addSoundToggle };
 })();
