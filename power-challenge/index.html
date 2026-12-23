@@ -49,6 +49,9 @@
 
     #bg3d { z-index: 0; transition: opacity 1s ease, filter 0.6s ease; }
     body.playing #bg3d { opacity: 0.35; }
+    /* 答題時收起方塊，背景和其他遊戲一樣靜止；揭曉時再出現 */
+    body.asking #bg3d { opacity: 0; transition-duration: 0.35s; }
+    body:is(.won, .lost) #bg3d { transition-duration: 0.35s; }
     body.won #bg3d { animation: lift 1.9s ease; }
     body.lost #bg3d { filter: saturate(0.45); }
     @keyframes lift { 25%, 60% { opacity: 0.75; } }
@@ -652,7 +655,11 @@
       const hop = t => (t > 0 && t < 0.6 ? Math.sin(t / 0.6 * Math.PI) * 2.4 : 0);
       const sink = t => (t > 0 && t < 1.8 ? -3 * Math.sin(t / 1.8 * Math.PI) ** 2 : 0);
 
+      let restFrom = Infinity; // 答題時淡出後就停止繪圖，省下效能
+
       function frame(now) {
+        requestAnimationFrame(frame);
+        if (now > restFrom) return;
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
         const elapsed = introStart === null ? -1 : (now - introStart) / 1000;
@@ -680,13 +687,13 @@
         boost = Math.max(0, boost - dt * 1.6);
 
         renderer.render(scene, camera);
-        requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
 
       return {
         startIntro() { introStart = performance.now(); },
         skipIntro() { introStart = performance.now() - 5000; },
+        rest(on) { restFrom = on ? performance.now() + 500 : Infinity; },
         pulse() { boost = 5; },
         celebrate() { boost = 2; hopStart = performance.now(); },
         dip() { sinkStart = performance.now(); }
@@ -823,6 +830,8 @@
 
     function show(id) {
       ['screen-start', 'screen-q', 'screen-result'].forEach(s => { $(s).hidden = s !== id; });
+      document.body.classList.toggle('asking', id === 'screen-q');
+      if (scene3d) scene3d.rest(id === 'screen-q');
       fitScreen();
     }
 
