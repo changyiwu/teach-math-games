@@ -74,6 +74,7 @@
 - 畫面需同時適用智慧白板（大字、觸控）與手機寬度。
 - **遊戲一律設計成「一台裝置、一個人操作、全班觀戰」**：課堂情境是投在大螢幕叫學生上台挑戰，不可假設每個學生都有手機或平板，也不要做需要全班同時連線、掃 QR、分組帳號的玩法（那類互動交給 `audience-poll`／`audience-wordcloud` 之類的獨立工具）。學生回家用手機自己玩是第二順位情境，版面要撐得住。
 - **配色走 `assets/theme.css`**：每頁 `<html data-book="N">` 標冊別、`<body class="math-bg">` 套背景（小抄頁再加 `math-bg-quiet`），`theme.css` 放在最後一個載入的共用樣式。介面用 `--book`／`--book-2`／`--book-rgb`；圖形、答對（綠）、答錯（紅）用固定色，不跟主色。
+- **音效與開場走 `assets/game-effects.*`**：操作音用 `gameEffects.tone()`、判定用 `gameEffects.answer()`、開場用 `gameEffects.opening()`，遊戲頁不另寫合成器或開場；答錯的聲音與畫面保持柔和，不做嘲笑或驚嚇效果。
 - 遊戲不記成績、不需登入；設定（限時、難度、音效）用 `localStorage` 記在該台瀏覽器即可；每款遊戲的 key 用自己的前綴，不可和既有的撞名（`power-` 次方大挑戰、`exp-` 指數律、`es-` 移項闖關、`simp-` 化簡對錯快判、`elim-` 消去闖關、`coord-` 坐標點點打擊、`prop-` 正比反比快分類、`iline-` 數線畫解、`dc-` 代表值快判、`tv-` 三視圖積木、`area-` 面積拼圖、`sz-` 根號放大鏡、`cf-` 十字交乘填格、`eh-` 解法抓錯行、`cr-` 讀圖贏過幾人、`sf-` 數列補空格、`fc-` 是不是函數快判、`polygon-turn-` 轉彎一圈、`triangle-congruence-` 三角形能疊合嗎？、`tri-fit-` 三角形合得起來嗎？、`para-check-` 這些條件夠不夠？、`similarity-match-` 相似證據配對、`circle-position-` 會碰到圓嗎？、`triangle-centers-` 三心定位站、`quadratic-intersections-` 會碰到 x 軸幾次？、`boxplot-compare-` 哪一班比較集中？）。
 - 新增遊戲時同步更新 `README.md` 的〈遊戲清單〉。
 - 每款遊戲都要標「課本範圍」，格式統一為「第N冊・第N章 章名・第N節 節名」（章節名以 teach-math-web 的 `docs/reference/book-N.md` 為準），寫在三處：大廳卡片的 `.unit` 區塊、遊戲開始畫面標題下一行、README〈遊戲清單〉的「課本範圍」欄。
@@ -112,4 +113,5 @@
 - PowerShell 下多行 commit 訊息先寫進暫存檔，再 `git commit -F <檔案>`；不要用 `-F -` 搭配 here-string（會被當成路徑而失敗）
 - 遊戲 HTML 裡要顯示的 `<`、`>` 一律寫成 `&lt;`、`&gt;`
 - 讀康軒備課 PDF 不要用 Git Bash 內建的 `pdftotext`（缺 `Adobe-CNS1`，中文全變空白）；改用 `uv run --with pypdf` 把需要的頁拆成小 PDF，再用 Read 工具直接讀
+- 不要用內建瀏覽器窗格判斷動畫流暢度（窗格在背景時每秒只更新一兩格）；把動畫定格到指定時間看畫面，順不順請使用者在真實瀏覽器確認
 - **產出一律放 `output/`**：本專案產生的檔案或資料夾（成品、匯出、報表、生成圖、渲染等）預設放專案根目錄的 `output/`，不另開 `outputs/`、`exports/`、`generated/`、`out/` 之類的資料夾，方便找；`output/` 不進 git。部署工具指定的建置目錄（`dist/`、`build/`）不在此限
