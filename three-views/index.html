@@ -331,7 +331,7 @@
     .ans:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--cyan); background: rgba(var(--book-rgb), 0.1); }
     .ans:disabled { opacity: 0.45; cursor: default; }
 
-    /* 判方向：一張視圖＋五個方向鈕 */
+    /* 判方向：一張視圖＋三個方向鈕 */
     .given {
       width: min(62vw, 30vh, 340px);
       aspect-ratio: 1;
@@ -342,7 +342,7 @@
     }
     .given svg { width: 100%; height: 100%; display: block; }
     .answers.dirs {
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       width: min(100%, 640px);
     }
     .ans.word {
@@ -496,11 +496,10 @@
       .stat { font-size: 0.85rem; }
       .count { top: 46px; right: 12px; font-size: 2.2rem; }
       .head { padding-right: 52px; }
-      .answers.dirs { grid-template-columns: repeat(3, 1fr); }
       .ans.word { padding: 10px 4px; }
     }
 
-    /* 寬螢幕：積木和視圖固定左右並排，五張視圖也排得下 */
+    /* 寬螢幕：積木和視圖固定左右並排 */
     @media (min-width: 1000px) {
       .sol-top { flex-wrap: nowrap; }
       .sol-3d { flex: 0 0 auto; }
@@ -564,7 +563,7 @@
 
       <button type="button" class="big-btn" id="start">🎲 開始挑戰</button>
       <a class="learn-link" href="learn.html">📖 先看三視圖小抄</a>
-      <p class="keys">鍵盤：<kbd>1</kbd>～<kbd>5</kbd> 選答案　<kbd>空白</kbd> 下一題</p>
+      <p class="keys">鍵盤：<kbd>1</kbd>～<kbd>4</kbd> 選答案　<kbd>空白</kbd> 下一題</p>
     </div>
   </section>
 
@@ -627,7 +626,7 @@
   const LIMIT_MIN = 5, LIMIT_MAX = 90;
   const LEVEL_NOTE = {
     view: '從四張圖裡選出指定的前視圖、右視圖或上視圖。',
-    dir: '給一張視圖，判斷是從前、後、左、右、上哪一面看的。',
+    dir: '給一張視圖，判斷是從前面、右面還是上面看的。',
     all: '兩種題型混在一起出。'
   };
   const SIZE_NOTE = {
@@ -801,7 +800,7 @@
   const P = (x, y, z) => [(x + y) * C30, (x - y) * 0.5 - z];
   let svgUid = 0;
 
-  // 等角立體圖；labels：'front' 只標前面，'all' 標五個方向
+  // 等角立體圖；labels：'front' 只標前面，'all' 標前、右、上三面
   function isoSvg(S, labels) {
     const pts = [];
     const poly = (ps, fill, stroke, sw) => {
@@ -832,8 +831,6 @@
     add('前面', P(S.W / 2, 0, 0), [-1.25, 0.85]);
     if (labels === 'all') {
       add('右面', P(S.W, S.D / 2, 0), [1.25, 0.85]);
-      add('後面', P(S.W / 2, S.D, S.Hm), [1.25, -0.85]);
-      add('左面', P(0, S.D / 2, S.Hm), [-1.25, -0.85]);
       add('上面', P(S.W / 2, S.D / 2, S.Hm), [0, -1.35]);
     }
     let a = '';
@@ -1093,13 +1090,11 @@
   }
 
   /* ══ ② 判方向（課本 P.213 例 6）══════════════════════
-     給一張視圖，從前、後、左、右、上五個方向選一個；五張視圖要彼此不一樣，答案才唯一。 */
-  const DIRS = ['front', 'back', 'left', 'right', 'top'];
-  const DNAME = { front: '前面', back: '後面', left: '左面', right: '右面', top: '上面' };
+     給一張視圖，從前面、右面、上面選一個（課本三視圖只取這三面）；三張視圖要彼此不一樣，答案才唯一。 */
+  const DIRS = ['front', 'right', 'top'];
+  const DNAME = { front: '前面', right: '右面', top: '上面' };
   const DWHY = {
     front: '從<em>前面</em>看，左右就是積木的左右，每一直行看得到最高的那一疊。',
-    back: '從<em>後面</em>看，左右會顛倒：<em>後視圖是前視圖左右翻過來</em>。',
-    left: '從<em>左面</em>看，左手邊是後面、右手邊是前面：<em>左視圖是右視圖左右翻過來</em>。',
     right: '從<em>右面</em>看，<em>左手邊是前面、右手邊是後面</em>。',
     top: '從<em>上面</em>看，只看得出哪些位置有積木，不管疊幾層。'
   };
@@ -1365,7 +1360,7 @@
 
   /* ── 主控台自動檢查用（不影響遊戲）───────
      用「一塊一塊積木」的座標重新算視圖（不經過高度表的捷徑），和標的答案比對；
-     並檢查選項數、選項不重複、正解恰好一個、看得到每一疊、判方向五張視圖互不相同。 */
+     並檢查選項數、選項不重複、正解恰好一個、看得到每一疊、判方向三張視圖互不相同。 */
   function bruteView(S, which) {
     const N = frameOf(S);
     const cubes = [];
@@ -1412,8 +1407,8 @@
             const S = q.S;
             const txt = q.ask + q.why + q.opts.map(o => o.html + (o.trap || '')).join('|');
             if (/undefined|NaN|Infinity|\[object|null/.test(txt)) errors.push([sk, g.key, '字串有壞值', txt.slice(0, 200)]);
-            DIRS.forEach(d => { if (turnedView(S, d) !== bruteView(S, d)) errors.push([sk, g.key, `轉到${d}和視圖不同`, JSON.stringify(S.H)]); });
-            const want = g.key === 'dir' ? 5 : 4;
+            Object.keys(POSES).forEach(d => { if (turnedView(S, d) !== bruteView(S, d)) errors.push([sk, g.key, `轉到${d}和視圖不同`, JSON.stringify(S.H)]); });
+            const want = g.key === 'dir' ? 3 : 4;
             if (q.opts.length !== want) errors.push([sk, g.key, `選項 ${q.opts.length} 個`]);
             const keys = q.opts.map(o => o.key);
             if (new Set(keys).size !== keys.length) errors.push([sk, g.key, '選項重複']);
@@ -1424,7 +1419,7 @@
               if (q.ans !== bruteView(S, q.check.which)) errors.push([sk, g.key, `${q.check.which} 標的答案和重算不同`, JSON.stringify(S.H)]);
             } else {
               const all = DIRS.map(d => bruteView(S, d));
-              if (new Set(all).size !== 5) errors.push([sk, g.key, '五張視圖有重複']);
+              if (new Set(all).size !== DIRS.length) errors.push([sk, g.key, '三張視圖有重複']);
               if (q.opts.length && all[DIRS.indexOf(q.ans)] !== keyOf(q.V[q.ans], q.N)) errors.push([sk, g.key, '題目視圖和重算不同', JSON.stringify(S.H)]);
             }
           }
