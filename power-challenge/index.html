@@ -6,6 +6,7 @@
   <title>次方大挑戰 - 國中數學遊戲場</title>
   <link rel="icon" type="image/svg+xml" href="../header-logo.svg">
   <meta name="description" content="從 29 題次方中隨機挑一題，10 秒內答出來就挑戰成功！">
+  <link rel="stylesheet" href="../assets/game-effects.css">
   <link rel="stylesheet" href="../assets/theme.css">
   <style>
     :root {
@@ -106,99 +107,10 @@
 
     .intro.hide { opacity: 0; pointer-events: none; }
 
-    .intro-title {
-      margin: 0;
-      font-size: clamp(2.6rem, 11vw, 7rem);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      line-height: 1.15;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0 0.3em;
-    }
-
-    .intro-title span {
-      display: inline-block;
-      opacity: 0;
-      background: linear-gradient(100deg, var(--accent) 0%, #ffffff 20%, var(--accent-2) 40%, var(--accent) 60%, #ffffff 80%, var(--accent-2) 100%);
-      background-size: 250% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 6px 24px rgba(var(--book-rgb), 0.6));
-    }
-
-    /* 標題從畫面外重重砸下來，之後金光流動 */
-    .intro.show-title .intro-title span {
-      animation: titleSlam 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) forwards, goldFlow 2.1s linear 0.55s infinite;
-    }
-
-    .intro.show-title .intro-title span:nth-child(2) { animation-delay: 0.16s, 0.71s; }
-
-    @keyframes titleSlam {
-      0% { opacity: 0; transform: scale(4) rotate(-6deg); filter: blur(18px); }
-      60% { opacity: 1; filter: blur(0) drop-shadow(0 0 40px rgba(255, 247, 214, 0.95)); }
-      100% { opacity: 1; transform: none; filter: drop-shadow(0 6px 24px rgba(var(--book-rgb), 0.6)); }
-    }
-
-    @keyframes goldFlow { to { background-position: -250% 0; } }
-
-    .start-gate {
-      padding: 0.5em 1.6em;
-      border: 0;
-      border-radius: 999px;
-      background: linear-gradient(180deg, var(--accent-2), var(--accent));
-      color: #08111b;
-      font: inherit;
-      font-size: clamp(1.6rem, 6vw, 3rem);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      box-shadow: 0 8px 0 #0369a1, 0 0 60px rgba(var(--book-rgb), 0.5);
-      animation: breathe 2s ease-in-out infinite;
-    }
-
-    .intro:not(.running) .intro-title,
-    .intro:not(.running) .intro-sub { display: none; }
-
-    .gate-hint {
-      margin: 1em 0 0;
-      color: var(--muted);
-      font-size: clamp(0.95rem, 2.6vw, 1.2rem);
-    }
-
-    .intro.running .start-gate,
-    .intro.running .gate-hint { display: none; }
-
-    .intro:not(.running) .skip { display: none; }
-
-    .intro-sub {
-      margin: 0.8em 0 0;
-      font-size: clamp(1rem, 3.5vw, 1.6rem);
-      color: var(--cyan);
-      letter-spacing: 0.3em;
-      opacity: 0;
-      transition: opacity 0.6s ease 0.6s;
-    }
-
-    .intro.show-title .intro-sub { opacity: 1; }
-
-    .skip {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      padding: 10px 18px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(22, 27, 34, 0.6);
-      color: var(--muted);
-      font: inherit;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .skip:hover { color: var(--text); }
+    /* 標題、按鈕樣式與逐字浮現共用 assets/game-effects.css */
+    .intro:not(.is-playing) :is(.game-opening-heading, .game-opening-rule, .game-opening-skip) { display: none; }
+    .intro.is-playing :is(.game-opening-label, .game-opening-start) { display: none; }
+    .intro .game-opening-heading { filter: drop-shadow(0 4px 22px rgba(7, 10, 16, 0.9)); }
 
     /* ---------- 主畫面 ---------- */
     .app {
@@ -648,13 +560,14 @@
   <div id="gloom" aria-hidden="true"></div>
   <div class="flash" id="flash"></div>
 
-  <div class="intro" id="intro">
+  <div class="intro game-intro" id="intro">
+    <p class="game-opening-label">次方大挑戰</p>
+    <h1 class="game-opening-heading"></h1>
+    <div class="game-opening-rule"></div>
+    <p class="game-opening-unit">第1冊・第1章 整數的運算</p>
     <!-- 瀏覽器規定要先點一下才能播音效，所以開場前先按「開始」 -->
-    <button type="button" class="start-gate" id="start">▶ 開始</button>
-    <p class="gate-hint">次方大挑戰 · 請開啟喇叭 🔊</p>
-    <h1 class="intro-title"><span>次方</span><span>大挑戰</span></h1>
-    <p class="intro-sub">aⁿ 速算對決</p>
-    <button type="button" class="skip" id="skip">跳過 ▸</button>
+    <button type="button" class="game-opening-start" id="start">▶ 開始</button>
+    <button type="button" class="game-opening-skip" id="skip">跳過 ▸</button>
   </div>
 
   <main class="app" id="app" hidden>
@@ -713,6 +626,7 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../assets/game-effects.js"></script>
   <script>
   (function () {
     'use strict';
@@ -737,187 +651,17 @@
     const $ = id => document.getElementById(id);
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* ---------------- 音效（Web Audio 即時合成） ---------------- */
-    let actx = null;
-    let master = null;
-    let out = null;      // 目前音效送往的節點；開場音效另走一條，跳過時可以整條關掉
-    let noiseBuf = null;
+    /* ---------------- 音效（全站共用 assets/game-effects.js） ---------------- */
     let muted = false;
-
-    function audio() {
-      if (!actx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        actx = new AC();
-        // 壓縮器避免多個音效疊在一起時爆音
-        const comp = actx.createDynamicsCompressor();
-        master = actx.createGain();
-        master.gain.value = 0.9;
-        master.connect(comp).connect(actx.destination);
-        out = master;
-      }
-      if (actx.state === 'suspended') actx.resume();
-      return actx;
-    }
-
-    // o.lp：低通濾波；o.vib：[顫音速度, 深度]；o.attack：起音時間
-    function tone(freq, at, dur, type, vol, slideTo, o = {}) {
-      const ctx = audio();
-      if (!ctx || muted) return;
-      const t = ctx.currentTime + at;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(freq, t);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-      let node = osc;
-      if (o.lp) {
-        const f = ctx.createBiquadFilter();
-        f.type = 'lowpass';
-        f.frequency.value = o.lp;
-        node = node.connect(f);
-      }
-      if (o.vib) {
-        const lfo = ctx.createOscillator();
-        const depth = ctx.createGain();
-        lfo.frequency.value = o.vib[0];
-        depth.gain.value = o.vib[1];
-        lfo.connect(depth).connect(osc.frequency);
-        lfo.start(t);
-        lfo.stop(t + dur + 0.05);
-      }
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(vol || 0.2, t + Math.min(o.attack || 0.02, dur / 2));
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      node.connect(gain).connect(out);
-      osc.start(t);
-      osc.stop(t + dur + 0.05);
-    }
-
-    // 濾波白噪音：鼓聲、爆炸、鈸、歡呼都靠它
-    function noise(at, dur, vol, o = {}) {
-      const ctx = audio();
-      if (!ctx || muted) return;
-      if (!noiseBuf) {
-        noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-        const d = noiseBuf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      }
-      const t = ctx.currentTime + at;
-      const src = ctx.createBufferSource();
-      src.buffer = noiseBuf;
-      src.loop = true;
-      const f = ctx.createBiquadFilter();
-      f.type = o.type || 'bandpass';
-      f.frequency.setValueAtTime(o.freq || 1000, t);
-      if (o.freqEnd) f.frequency.exponentialRampToValueAtTime(o.freqEnd, t + dur);
-      f.Q.value = o.q || 1;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + Math.min(o.attack || 0.005, dur / 2));
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f).connect(g).connect(out);
-      src.start(t, Math.random() * 1.5);
-      src.stop(t + dur + 0.05);
-    }
-
-    // 兩支微微走音的鋸齒波疊在一起，聽起來像銅管
-    function brass(freq, at, dur, vol = 0.11) {
-      tone(freq, at, dur, 'sawtooth', vol, null, { lp: 2400, attack: 0.03 });
-      tone(freq * 1.006, at, dur, 'sawtooth', vol * 0.6, null, { lp: 1600, attack: 0.03 });
-    }
-
     const sfx = {
-      pick() { tone(440, 0, 0.12, 'triangle', 0.18); tone(660, 0.08, 0.16, 'triangle', 0.18); },
-      tick() { tone(1000, 0, 0.06, 'square', 0.06); },
-      whoosh(at = 0) { noise(at, 0.9, 0.25, { freq: 300, freqEnd: 3500, q: 1.2, attack: 0.4 }); },
-      boom(at = 0, vol = 0.6) {
-        tone(140, at, 0.9, 'sine', vol, 32);
-        noise(at, 0.6, vol * 0.6, { type: 'lowpass', freq: 600, freqEnd: 80 });
-      },
-      crash(at = 0) {
-        noise(at, 1.8, 0.2, { type: 'highpass', freq: 5000 });
-        noise(at, 0.4, 0.18, { freq: 2500 });
-      },
-      roll(at, dur) {
-        const n = Math.floor(dur / 0.045);
-        for (let i = 0; i < n; i++) noise(at + i * 0.045, 0.06, 0.04 + 0.16 * i / n, { freq: 900, q: 0.8 });
-      },
-      sparkle(at, span, n) {
-        for (let i = 0; i < n; i++) tone(1800 + Math.random() * 2600, at + Math.random() * span, 0.18, 'sine', 0.05);
-      },
-      cheer(at, dur) {
-        noise(at, dur, 0.09, { freq: 1100, q: 0.6, attack: 0.5 });
-        noise(at + 0.1, dur, 0.06, { freq: 2300, q: 0.8, attack: 0.6 });
-      },
-      pop() {
-        noise(0, 0.25, 0.32, { type: 'lowpass', freq: 2500, freqEnd: 200 });
-        tone(220, 0, 0.2, 'sine', 0.22, 60);
-        for (let i = 0; i < 6; i++) noise(0.15 + Math.random() * 0.5, 0.04, 0.06, { type: 'highpass', freq: 4000 });
-      },
-      fanfare(at) {
-        brass(392, at, 0.16);
-        brass(523, at + 0.16, 0.16);
-        brass(659, at + 0.32, 0.16);
-        brass(784, at + 0.48, 0.3);
-        brass(659, at + 0.8, 0.14);
-        brass(784, at + 0.96, 1.1, 0.13);
-        [523, 659, 784, 1047].forEach(f => tone(f, at + 0.96, 1.5, 'triangle', 0.07));
-      },
-      introFanfare(at) {
-        brass(392, at, 0.12);
-        brass(523, at + 0.12, 0.12);
-        brass(659, at + 0.24, 0.12);
-        brass(784, at + 0.36, 0.22);
-        brass(659, at + 0.6, 0.12);
-        brass(784, at + 0.74, 0.85, 0.13);
-        [523, 659, 784, 1047].forEach(f => tone(f, at + 0.74, 1.1, 'triangle', 0.07));
-      },
-      intro() {
-        // 開場音效另走 introBus，按「跳過」時整條淡出
-        const prev = out;
-        sfx.introBus = actx.createGain();
-        sfx.introBus.connect(master);
-        out = sfx.introBus;
-        sfx.whoosh(0.05);
-        sfx.whoosh(0.55);
-        sfx.roll(0.95, 0.85);
-        sfx.boom(1.8);
-        sfx.crash(1.8);
-        sfx.introFanfare(1.88);
-        sfx.sparkle(1.95, 1.8, 16);
-        sfx.cheer(1.9, 2.0);
-        out = prev;
-      },
-      stopIntro() {
-        if (!sfx.introBus) return;
-        sfx.introBus.gain.setTargetAtTime(0, actx.currentTime, 0.08);
-      },
-      win() {
-        sfx.roll(0, 0.45);
-        sfx.boom(0.45, 0.35);
-        sfx.crash(0.45);
-        sfx.fanfare(0.5);
-        sfx.sparkle(0.6, 2.6, 22);
-        sfx.cheer(0.5, 3);
-      },
-      lose() {
-        sfx.boom(0, 0.7);
-        // 玻璃碎裂
-        noise(0.12, 0.35, 0.3, { type: 'highpass', freq: 2800 });
-        [2637, 3136, 2349, 2794].forEach((f, i) => tone(f, 0.14 + i * 0.05, 0.25, 'triangle', 0.06));
-        // 哇哇哇哇～的悲傷長號，最後一聲拉長帶顫音
-        [293.7, 277.2, 261.6, 246.9].forEach((f, i) => {
-          const last = i === 3;
-          tone(f, 0.8 + i * 0.42, last ? 1.4 : 0.38, 'sawtooth', 0.14, last ? f * 0.94 : null,
-            { lp: 1100, attack: 0.04, vib: last ? [6, 7] : null });
-        });
-        sfx.boom(2.9, 0.25);
-      }
+      pick() { gameEffects.tone(440, 0.12, 0, 'sine', 0.16); gameEffects.tone(660, 0.16, 0.08, 'sine', 0.16); },
+      tick() { gameEffects.tone(1000, 0.05, 0, 'sine', 0.08); },
+      key(freq) { gameEffects.tone(freq, 0.06, 0, 'sine', 0.1); }
     };
 
     $('mute').addEventListener('click', () => {
       muted = !muted;
+      gameEffects.setMuted(muted);
       $('mute').textContent = muted ? '🔇' : '🔊';
       $('mute').setAttribute('aria-label', muted ? '開啟音效' : '關閉音效');
     });
@@ -1149,7 +893,7 @@
         });
       }
       shockwave(x, y, `hsl(${hue}, 100%, 75%)`, 0.5);
-      sfx.pop();
+      gameEffects.burst();
     }
 
     function fireworks(times) {
@@ -1299,34 +1043,20 @@
       setTimeout(() => $('pick').focus({ preventScroll: true }), 300);
     }
 
-    // 開場：方塊呼嘯飛入 → 鼓聲 → 標題砸下＋震波＋煙火 → 進入遊戲
+    // 開場：方塊飛入圍成一圈 → 標題逐字浮現 → 進入遊戲
+    gameEffects.fillHeading(document.querySelector('.game-opening-heading'), '次方大挑戰');
     function playIntro() {
-      audio();
-      const intro = $('intro');
-      intro.classList.add('running');
-      if (actx) sfx.intro();
-
-      if (!scene3d || reduceMotion) {
-        intro.classList.add('show-title');
-        introAfter(reduceMotion ? 800 : 3000, endIntro);
+      gameEffects.prepareAudio();
+      $('intro').classList.add('is-playing');
+      if (reduceMotion) {
+        introAfter(900, endIntro);
         return;
       }
-
-      scene3d.startIntro();
-      introAfter(1050, () => rays(INTRO_SECONDS - 1.05));
-      introAfter(1800, () => {
-        intro.classList.add('show-title');
-        flash('white');
-        const cx = window.innerWidth / 2;
-        const cy = window.innerHeight / 2;
-        shockwave(cx, cy, 'rgba(255, 247, 214, 0.9)', 1.4);
-        introAfter(140, () => shockwave(cx, cy, 'rgba(251, 191, 36, 0.8)', 1));
-        scene3d.pulse();
-      });
-      [2050, 2500, 2950, 3400].forEach(t => introAfter(t, () => {
-        firework(window.innerWidth * rand(0.12, 0.88), window.innerHeight * rand(0.12, 0.5));
-      }));
-      introAfter(2600, starRain);
+      gameEffects.openingSound('number');
+      if (scene3d) {
+        scene3d.startIntro();
+        introAfter(1800, () => scene3d.pulse());
+      }
       introAfter(INTRO_SECONDS * 1000, endIntro);
     }
 
@@ -1334,7 +1064,7 @@
     $('start').focus({ preventScroll: true });
 
     $('skip').addEventListener('click', () => {
-      sfx.stopIntro();
+      gameEffects.stopOpening();
       endIntro();
     });
 
@@ -1404,7 +1134,6 @@
     renderLimit();
 
     function startQuestion() {
-      audio();
       sfx.pick();
       current = draw();
       show('screen-q');
@@ -1474,10 +1203,10 @@
       const key = btn.dataset.key;
       if (key === 'clear') {
         answerInput.value = '';
-        tone(300, 0, 0.08, 'triangle', 0.12);
+        sfx.key(300);
       } else if (answerInput.value.length < answerInput.maxLength) {
         answerInput.value += key;
-        tone(700 + Number(key) * 30, 0, 0.06, 'triangle', 0.12);
+        sfx.key(700 + Number(key) * 30);
       }
     });
 
@@ -1562,7 +1291,7 @@
 
       if (win) {
         // 金光一閃 → 光芒旋轉 → 彩帶砲 → 連發煙火 → 星星雨，方塊跟著跳
-        sfx.win();
+        gameEffects.answer(true);
         flash('gold');
         rays(3.4);
         setTimeout(confetti, 450);
@@ -1571,7 +1300,7 @@
         if (scene3d) scene3d.celebrate();
       } else {
         // 轟一聲畫面變暗變灰 → 紅光閃三下＋震動 → 文字碎裂噴散 → 下雨，方塊掉下去再彈回
-        sfx.lose();
+        gameEffects.answer(false);
         void gloom.offsetWidth;
         gloom.className = 'on';
         document.body.classList.add('grey');
