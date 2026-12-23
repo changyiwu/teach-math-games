@@ -631,9 +631,9 @@
     all: '兩種題型混在一起出。'
   };
   const SIZE_NOTE = {
-    easy: '簡單：底座最多 3 × 2，最高 2 層。',
-    normal: '標準：底座最多 3 × 3，最高 3 層。',
-    hard: '挑戰：底座最多 4 × 3，最高 3 層，積木比較多。'
+    easy: '簡單：3 × 3 × 3 的範圍內，7～9 塊積木。',
+    normal: '標準：3 × 3 × 3 的範圍內，10～13 塊積木。',
+    hard: '挑戰：3 × 3 × 3 的範圍內，14～18 塊積木。'
   };
 
   const store = {
@@ -668,10 +668,12 @@
   /* ══ 積木：高度表 ═══════════════════════════════════
      H[x][y] = 這一格疊幾塊。x 由左到右，y 由前到後（y = 0 是最前面一排）。
      不懸空，所以每一格就是一疊。 */
+  // 一律在 3 × 3 × 3 的範圍內：底座剛好 3 × 3、最高 3 層；難度看積木數量（pick = 每一格的高度從這裡抽）
+  const SIDE = 3;
   const SIZES = {
-    easy:   { dims: [[2, 2], [3, 2], [2, 3]], cap: 2, min: 3, max: 6 },
-    normal: { dims: [[3, 3], [3, 3], [3, 2], [2, 3]], cap: 3, min: 6, max: 13 },
-    hard:   { dims: [[3, 3], [4, 3], [3, 4], [4, 3]], cap: 3, min: 10, max: 20 }
+    easy:   { pick: [0, 0, 0, 1, 1, 1, 2, 3], min: 7, max: 9 },
+    normal: { pick: [0, 0, 1, 1, 1, 2, 2, 3], min: 10, max: 13 },
+    hard:   { pick: [0, 1, 1, 2, 2, 3, 3], min: 14, max: 18 }
   };
 
   function occ(S, x, y, z) {
@@ -724,9 +726,9 @@
 
   function makeShape(sizeKey) {
     const sz = SIZES[sizeKey];
-    for (let tries = 0; tries < 6000; tries++) {
-      const [W, D] = pickOf(sz.dims);
-      const H = range(W).map(() => range(D).map(() => (coin(0.25) ? 0 : R(1, sz.cap))));
+    for (let tries = 0; tries < 60000; tries++) {
+      const W = SIDE, D = SIDE;
+      const H = range(W).map(() => range(D).map(() => pickOf(sz.pick)));
       // 每一直行、每一排都要有積木（底座剛好是 W × D）
       if (range(W).some(x => H[x].every(h => h === 0))) continue;
       if (range(D).some(y => range(W).every(x => H[x][y] === 0))) continue;
@@ -760,8 +762,7 @@
     return { front, back: mirrorLR(front), right, left: mirrorLR(right), top };
   }
 
-  // 方格至少 3 × 3：2 × 2 的方格能畫的圖太少，湊不滿四個選項
-  const frameOf = S => Math.max(S.W, S.D, S.Hm, 3);
+  const frameOf = () => SIDE;   // 視圖一律畫在 3 × 3 的方格裡
   // 放進 N × N 的方格，左下對齊；畫出來長一樣，key 就一樣
   function keyOf(v, N) {
     let k = '';
@@ -1418,7 +1419,7 @@
             if (new Set(keys).size !== keys.length) errors.push([sk, g.key, '選項重複']);
             if (keys.filter(k => k === q.ans).length !== 1) errors.push([sk, g.key, '正解不在選項裡']);
             if (!visibleOK(S)) errors.push([sk, g.key, '有一疊看不到']);
-            if (Math.max(S.W, S.D) > (sk === 'easy' ? 3 : sk === 'normal' ? 3 : 4) || S.Hm > SIZES[sk].cap) errors.push([sk, g.key, '尺寸超過難度']);
+            if (S.W !== SIDE || S.D !== SIDE || S.Hm > SIDE || q.N !== SIDE || S.n < SIZES[sk].min || S.n > SIZES[sk].max) errors.push([sk, g.key, '尺寸或積木數不符']);
             if (g.key === 'view') {
               if (q.ans !== bruteView(S, q.check.which)) errors.push([sk, g.key, `${q.check.which} 標的答案和重算不同`, JSON.stringify(S.H)]);
             } else {
