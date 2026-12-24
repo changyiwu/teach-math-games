@@ -30,7 +30,7 @@
 - 新增遊戲要做三件事：在大廳 `index.html` 對應冊別的 `<section id="book-N">` 內補一張卡片（該冊原本是「敬請期待」就換成 `.grid`）；在遊戲資料夾放一張畫出玩法的縮圖 `thumb.svg`（`viewBox="0 0 320 160"`、透明底、用該冊主色）；在 `README.md`〈遊戲清單〉補一列。冊別與章的篩選由卡片 `.unit` 的「第N章 章名」自動產生，不用另外登記
 - 每款遊戲都要標「課本範圍」，格式統一為「第N冊・第N章 章名・第N節 節名」（章節名照康軒課本目錄，寫法與 README〈遊戲清單〉既有的一致），寫在三處：大廳卡片的 `.unit` 區塊、遊戲開始畫面標題下一行、README〈遊戲清單〉的「課本範圍」欄
 - 純靜態 HTML／CSS／JS，不需建置步驟；外部函式庫只用固定版本的 CDN
-- 遊戲頁的「回遊戲大廳」連結用相對路徑 `../index.html`，favicon 用 `../header-logo.svg`
+- 遊戲頁的「回遊戲大廳」連結用相對路徑 `../index.html`，favicon 用 `../header-logo.png`（`type="image/png"`）
 - 遊戲 HTML 裡要顯示的 `<`、`>` 一律寫成 `&lt;`、`&gt;`
 
 **大廳遊戲：設計**
@@ -41,7 +41,7 @@
 - 配色走 `assets/theme.css`：每頁 `<html data-book="N">` 標冊別、`<body class="math-bg">` 套背景（小抄頁再加 `math-bg-quiet`），`theme.css` 放在最後一個載入的共用樣式。介面用 `--book`／`--book-2`／`--book-rgb`；圖形、答對（綠）、答錯（紅）用固定色，不跟主色
 - 音效與開場走 `assets/game-effects.*`：操作音用 `gameEffects.tone()`、判定用 `gameEffects.answer()`、開場用 `gameEffects.opening()`，遊戲頁不另寫合成器或開場；答錯的聲音與畫面保持柔和，不做嘲笑或驚嚇效果。幾何與圖形類的共用答題介面在 `assets/geometry-quiz.*`
 - 遊戲不記成績、不需登入；設定（限時、難度、音效）用 `localStorage` 記在該台瀏覽器。每款遊戲的 key 用自己的前綴，取新前綴之前先 grep 既有遊戲，不可撞名
-- 全站標誌與 favicon 是 `header-logo.svg`。這顆標誌與互相的連結是和 `teach-math-web`、`teach-math-exam`、`teach-class-score`、`teach-class-tools` 一起改版的，不要單方面換
+- 全站標誌與 favicon 是 `header-logo.png`（金色 A 頭像），與教學網 `teach-math-web` 用同一張；教學網換了就跟著換。和 `teach-math-web`、`teach-math-exam`、`teach-class-score`、`teach-class-tools` 互相的連結是一起改版的，不要單方面改
 
 **驗證與發佈**
 

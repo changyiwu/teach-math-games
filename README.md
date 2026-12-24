@@ -83,7 +83,7 @@ python -m http.server 8000
 
 1. 在專案根目錄開一個英文 kebab-case 子資料夾（例如 `factor-hunt/`），入口檔名固定為 `index.html`。
 2. 在大廳 `index.html` 對應冊別的 `<section id="book-N">` 的 `.grid` 裡複製一張 `.card` 卡片，指向新資料夾；資料夾裡放一張畫出玩法的縮圖 `thumb.svg`（320 × 160）。冊別與章的篩選會依卡片的課本範圍自動產生。
-3. 遊戲頁的 favicon 用 `../header-logo.svg`，「回遊戲大廳」連結用 `../index.html`。
+3. 遊戲頁的 favicon 用 `../header-logo.png`，「回遊戲大廳」連結用 `../index.html`。
 4. 在本檔〈遊戲清單〉補一列。
 
 設計上請守住上面〈使用情境〉的三條底線：**一台裝置就能玩、大螢幕看得清楚、手機開也不會壞版**；外部函式庫只用固定版本的 CDN，不引入建置工具。
