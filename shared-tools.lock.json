@@ -1,0 +1,15 @@
+{
+  "source_repo": "media-toolkit",
+  "files": {
+    "docs/math-notation.md": {
+      "source": "math/math-notation.md",
+      "commit": "34efbc806391a6af5c707cc4de5dee2ebb4c9746",
+      "sha256": "9d4e8298719342b8fdf87f3d4e8c638c5b0fdd6329ea909514a0c8f0eba1977e"
+    },
+    "shared_check.py": {
+      "source": "sync/shared_check.py",
+      "commit": "34efbc806391a6af5c707cc4de5dee2ebb4c9746",
+      "sha256": "bc912f7fb3e363b4a66f6558b793abaab321a129c766994b872d282eb34c4c03"
+    }
+  }
+}
