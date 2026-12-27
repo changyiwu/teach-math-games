@@ -49,7 +49,7 @@ const questionBank = {
       counterexample: "scaleneTrapezoid",
       reason: "這個梯形的上下底平行，另外一雙對邊沒有平行。",
       marks: { parallel: [["AB", "CD"]] },
-      caption: "箭頭標出這雙對邊 AB ∥ CD。"
+      caption: "箭頭標出這雙對邊 AB // CD。"
     },
     {
       conditions: ["至少有一雙對邊等長"],
@@ -82,7 +82,7 @@ const questionBank = {
       caption: "同樣數目的角弧標在相等的角上；單弧是一雙對角，雙弧是另一雙。"
     },
     {
-      conditions: ["AD ∥ BC", "BC = AD"],
+      conditions: ["AD // BC", "BC = AD"],
       rule: rules.samePair,
       reason: "把等式倒過來讀，仍是 AD 和 BC 這同一雙對邊既平行又等長。",
       marks: { parallel: [["AD", "BC"]], equal: [["AD", "BC"]] },
@@ -103,7 +103,7 @@ const questionBank = {
       caption: "一組短線標出 AO = OC，另一組標出 DO = OB。"
     },
     {
-      conditions: ["AB ∥ CD", "AD = BC"],
+      conditions: ["AB // CD", "AD = BC"],
       counterexample: "trapezoid",
       reason: "平行的是上下底，等長的是兩腰。兩個條件落在不同雙對邊上，這個等腰梯形就符合。",
       marks: { parallel: [["AB", "CD"]], equal: [["AD", "BC"]] },
