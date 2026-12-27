@@ -1,0 +1,3 @@
+# 本專案的程式匯入的第三方套件。
+# 目前沒有：遊戲是純網頁，Python 只有 shared_check.py，只用標準函式庫。
+# 程式新增匯入時要登記在這裡；media-toolkit 的 sync/doctor.py 會對照程式的匯入，漏了會報。
