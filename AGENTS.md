@@ -40,6 +40,7 @@
 - 數學內容（題目、記號、用語）照課綱與康軒課本的寫法，並與既有遊戲一致；動手前先讀 `docs/math-notation.md`（線段符號、相等與比的標法、算式寫法、用詞）。該檔是共用副本，不就地改，`python shared_check.py` 檢查有沒有被改過
 - 配色走 `assets/theme.css`：每頁 `<html data-book="N">` 標冊別、`<body class="math-bg">` 套背景（小抄頁再加 `math-bg-quiet`），`theme.css` 放在最後一個載入的共用樣式。介面用 `--book`／`--book-2`／`--book-rgb`；圖形、答對（綠）、答錯（紅）用固定色，不跟主色
 - 音效與開場走 `assets/game-effects.*`：操作音用 `gameEffects.tone()`、判定用 `gameEffects.answer()`、開場用 `gameEffects.opening()`，遊戲頁不另寫合成器或開場；答錯的聲音與畫面保持柔和，不做嘲笑或驚嚇效果。幾何與圖形類的共用答題介面在 `assets/geometry-quiz.*`
+- 多步驟遊戲錯一步就挑戰失敗，直接進結算並說明錯在哪一步，不給重選；繞路與取消動作不算錯，全部填完才送出判定的遊戲不受此限
 - 遊戲不記成績、不需登入；設定（限時、難度、音效）用 `localStorage` 記在該台瀏覽器。每款遊戲的 key 用自己的前綴，取新前綴之前先 grep 既有遊戲，不可撞名
 - 全站標誌與 favicon 是 `header-logo.png`（金色 A 頭像），與教學網 `teach-math-web` 用同一張；教學網換了就跟著換。和 `teach-math-web`、`teach-math-exam`、`teach-class-score`、`teach-class-tools` 互相的連結是一起改版的，不要單方面改
 
