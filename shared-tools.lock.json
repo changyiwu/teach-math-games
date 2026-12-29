@@ -3,8 +3,8 @@
   "files": {
     "docs/math-notation.md": {
       "source": "math/math-notation.md",
-      "commit": "7d9aae8a7855fc01770a1d4a909c0d5ec0380f3b",
-      "sha256": "3db45acd027502fc585823ef67a55f299709aed3d47da21297c69af33701d986"
+      "commit": "df9e0371438aeab1afcd99e6adf9a0339d661d1f",
+      "sha256": "6afecf0a83447787e72c70f9080f9a9b80c708ff8bdde8209b28027b2c77bb75"
     },
     "shared_check.py": {
       "source": "sync/shared_check.py",
