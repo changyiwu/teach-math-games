@@ -369,8 +369,6 @@
     .fb em { font-style: normal; color: var(--accent-2); font-weight: 700; }
     .fb.good { border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
     .fb.detour { border-color: rgba(245, 158, 11, 0.6); color: #fde68a; }
-    .fb.bad { border-color: rgba(239, 68, 68, 0.7); color: #fecaca; background: rgba(127, 29, 29, 0.35); animation: fadeIn 0.25s; }
-    .fb.bad em { color: #fff; }
 
     .opts {
       flex: 0 0 auto;
@@ -417,9 +415,6 @@
     }
     .opt:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--accent); }
     .opt:disabled { cursor: default; }
-    .opt.is-wrong { border-color: var(--lose); background: rgba(239, 68, 68, 0.14); opacity: 0.55; }
-    .opt.is-wrong .key { color: var(--lose); border-color: var(--lose); }
-    .opt.is-wrong .txt { text-decoration: line-through; text-decoration-color: var(--lose); }
     .opt.is-pick { border-color: var(--win); background: rgba(34, 197, 94, 0.16); }
 
     /* ── 結果 ───────────────────────────────── */
@@ -493,6 +488,17 @@
       font-size: clamp(0.92rem, 2.2vw, 1.15rem);
       line-height: 1.7;
     }
+
+    .solution .why-bad {
+      margin: 6px auto 0;
+      padding: 8px 14px;
+      border: 1px solid rgba(239, 68, 68, 0.7);
+      border-radius: 12px;
+      background: rgba(127, 29, 29, 0.35);
+      color: #fecaca;
+      line-height: 1.6;
+    }
+    .solution .why-bad em { font-style: normal; font-weight: 700; color: #fff; }
 
     .mini {
       display: grid;
@@ -569,7 +575,7 @@
     <div class="menu-body">
       <h1 class="title">消去闖關</h1>
       <p class="unit" style="margin:0 0 8px;opacity:.75;font-size:.95rem">📘 第2冊・第1章 二元一次聯立方程式・第2節 解二元一次聯立方程式</p>
-      <p class="hint">每一步從四個操作（加減消去、乘倍數、代入）裡挑一個，<span class="limit-val">30</span> 秒內解出 <strong>x = □、y = □</strong>。選錯會變紅並告訴你為什麼，可以馬上重選；<strong>步數越少越好</strong>。</p>
+      <p class="hint">每一步從四個操作（加減消去、乘倍數、代入）裡挑一個，<span class="limit-val">30</span> 秒內解出 <strong>x = □、y = □</strong>。<strong>選錯一步就挑戰失敗</strong>；<strong>步數越少越好</strong>。</p>
       <div class="demo">x + y = 5<span class="cir">①</span><br>x − y = 1<span class="cir">②</span><small>⬇ ①＋② 消去 y</small>2x = 6，x = 3<small>⬇ 把 x = 3 代回①</small>x = 3、y = 2</div>
 
       <div class="ctl-row">
@@ -1071,7 +1077,7 @@
     };
   }
 
-  /* ── 誘答（選了會變紅、退回重選）───────────
+  /* ── 誘答（選了就挑戰失敗）───────────
      每個誘答附 check()：回傳 true 代表它「真的錯」，自動檢查用。
      tb：取自課本自我檢核、挑錯題的錯法，優先出；lo：湊數用，最後才出。 */
   function badMoves(st) {
@@ -1617,7 +1623,6 @@
     const w = board.clientWidth, sw = board.scrollWidth;
     if (sw > w + 1) board.style.setProperty('--k', String(Math.max(0.5, (w / sw) * 0.97)));
   }
-  function clearTemp() { board.querySelectorAll('.tmp').forEach(el => el.remove()); }
   function showFb(html, kind) {
     const fb = $('fb');
     fb.className = 'fb ' + (kind || '');
@@ -1643,7 +1648,7 @@
       const mv = cur.btns[i];
       b.hidden = !mv;
       b.disabled = !mv;
-      b.classList.remove('is-wrong', 'is-pick');
+      b.classList.remove('is-pick');
       b.querySelector('.key').textContent = LBL[i];
       b.querySelector('.txt').innerHTML = mv ? mv.label : '';
     });
@@ -1653,7 +1658,7 @@
   function startQuestion() {
     gameEffects.stopAnswer();
     const p = nextProblem();
-    cur = Object.assign(p, { st: p.st0, steps: 0, wrongs: 0, detours: 0, hist: [] });
+    cur = Object.assign(p, { st: p.st0, steps: 0, detours: 0, hist: [] });
     board.innerHTML = '';
     const els = startLines(cur.st).map(l => lineEl(l, 'new'));
     els.forEach(el => board.appendChild(el));
@@ -1693,25 +1698,16 @@
     const mv = cur.btns[i];
     const btn = optBtns[i];
     if (!mv || btn.disabled) return;
-    clearTemp();
 
-    if (mv.kind === 'bad') {
-      cur.wrongs += 1;
-      const lines = mv.wrong ? [{ cls: 'bad', html: mv.wrong }] : [];
-      cur.hist.push({ kind: 'bad', label: mv.label, lines });
-      board.appendChild(noteEl(mv.label, 'bad', 'tmp new'));
-      lines.forEach(l => board.appendChild(lineEl(l, 'tmp')));
-      btn.classList.add('is-wrong');
-      btn.disabled = true;
-      showFb('✗ ' + mv.why, 'bad');
-      gameEffects.answer(false);
-      fitBoard();
-      busy = true;
-      setTimeout(() => { busy = false; }, 300);
+    cur.steps += 1;
+
+    if (mv.kind === 'bad') {   // 走錯一步就結束
+      cur.hist.push({ kind: 'bad', label: mv.label, lines: mv.wrong ? [{ cls: 'bad', html: mv.wrong }] : [] });
+      cur.failWhy = mv.why;
+      finish(false);
       return;
     }
 
-    cur.steps += 1;
     if (mv.kind === 'detour') cur.detours += 1;
     cur.st = mv.next;
     cur.hist.push({ kind: mv.kind, label: mv.label, lines: mv.lines });
@@ -1776,26 +1772,25 @@
     locked = true;
     cancelAnimationFrame(raf);
     document.body.classList.remove('urgent');
-    clearTemp();
 
     total += 1;
-    const perfect = win && cur.steps === cur.min && cur.wrongs === 0;
+    const perfect = win && cur.steps === cur.min;
     if (win) { correct += 1; streak += 1; } else { streak = 0; }
     paintScore();
 
     const v = $('verdict');
     v.classList.toggle('ok', win);
     v.classList.toggle('ng', !win);
-    $('verdict-text').textContent = !win ? '時間到！' : perfect ? '🌟 完美過關！' : '過關！';
+    $('verdict-text').textContent = cur.failWhy ? '挑戰失敗' : !win ? '時間到！' : perfect ? '🌟 完美過關！' : '過關！';
     gameEffects.showElapsed($('verdict-text'), win ? cur.elapsedSec : null);
     $('sol-tag').textContent = LEVELS[cur.level].name;
 
     if (win) {
       $('sol-sum').innerHTML = `你用了 <b>${cur.steps}</b> 步，最少 <b>${cur.min}</b> 步`;
-      const bits = [];
-      if (cur.wrongs) bits.push(`走錯 ${cur.wrongs} 次`);
-      if (cur.detours) bits.push(`繞路 ${cur.detours} 次`);
-      $('sol-sub').textContent = bits.length ? `（${bits.join('、')}）` : '一步都沒有浪費！';
+      $('sol-sub').textContent = cur.detours ? `（繞路 ${cur.detours} 次）` : '一步都沒有浪費！';
+    } else if (cur.failWhy) {
+      $('sol-sum').innerHTML = `第 <b>${cur.steps}</b> 步走錯了`;
+      $('sol-sub').innerHTML = `<div class="why-bad">✗ ${cur.failWhy}</div>`;
     } else {
       $('sol-sum').innerHTML = `時間內沒解出 <b>x、y</b>`;
       $('sol-sub').textContent = `已走 ${cur.steps} 步，最少只要 ${cur.min} 步。看看最短的走法：`;
@@ -1808,7 +1803,7 @@
       if (!win) mine.insertAdjacentHTML('beforeend', '<h3>你的過程</h3>');
       mine.appendChild(miniBoard(start, cur.hist));
     }
-    if (!win || cur.detours > 0) {   // 只走錯過的話，自己的過程扣掉紅線就是最短走法
+    if (!win || cur.detours > 0) {
       best.insertAdjacentHTML('beforeend', '<h3>最短走法</h3>');
       best.appendChild(miniBoard(start, bestPath(cur.st0)));
     }

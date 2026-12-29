@@ -395,13 +395,6 @@
       .side { width: min(42vw, 560px); }
     }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-8px); }
-      75% { transform: translateX(8px); }
-    }
-    .shake { animation: shake 0.25s 2; }
-
     /* ── 結果 ───────────────────────────────── */
     .verdict {
       position: fixed;
@@ -520,7 +513,7 @@
     <div class="menu-body">
       <h1 class="title">面積拼圖</h1>
       <p class="unit">📘 第3冊・第1章 乘法公式與多項式・第1節 乘法公式</p>
-      <p class="hint">用面積把乘法公式<strong>拼出來</strong>：拼滿正方形、剪掉長條再補回角落、把 L 型剪開重組，<span class="limit-val">45</span> 秒內再選出正確的展開式。</p>
+      <p class="hint">用面積把乘法公式<strong>拼出來</strong>：拼滿正方形、剪掉長條再補回角落、把 L 型剪開重組，<span class="limit-val">45</span> 秒內再選出正確的展開式。<strong>錯一步就挑戰失敗</strong>。</p>
 
       <div class="ctl-row">
         <div class="seg" id="level" role="group" aria-label="題型">
@@ -866,7 +859,7 @@
   const diffSolved = applied => { const r = removedOf(applied); return r[0] === 1 && r[1] === 0 && r[2] === 1 && r[3] === 1; };
 
   function makeQ(type) {
-    const q = { type, ...pickLens(type), mistakes: 0, phase: 1 };
+    const q = { type, ...pickLens(type), phase: 1 };
     q.rule = RULE[type];
     q.title = titleOf(type, q);
     q.form = formOf(type, q);
@@ -1079,7 +1072,6 @@
   const sfxTick = () => tone(1000, 0.05, 0, 'triangle', 0.07);
   const sfxUp = () => tone(520, 0.08, 0, 'triangle', 0.1);
   const sfxPut = () => tone(740, 0.07, 0, 'triangle', 0.1);
-  const sfxBad = () => tone(220, 0.14, 0, 'square', 0.07);
   const sfxDone = () => { tone(523, 0.1, 0, 'triangle', 0.1); tone(784, 0.18, 0.08, 'triangle', 0.1); };
 
   /* ── 狀態 ───────────────────────────── */
@@ -1181,6 +1173,12 @@
     }
   }
 
+  // 拼／剪錯一步就結束
+  function failStep(why) {
+    cur.failWhy = why;
+    judge('');
+  }
+
   // ── 拼圖
   function pickTile(key) {
     if (locked || cur.phase !== 1) return;
@@ -1211,12 +1209,7 @@
       }
       if (cur.placed.every(Boolean)) finishPhase1();
     } else {
-      cur.mistakes += 1;
-      sfxBad();
-      paintPic();
-      setMsg(`✗ 這一格長 ${L(c.col)}、寬 ${L(c.row)}，${tile.html} 放不進去。<br>面積 = 長 × 寬，再算一次！`, 'bad');
-      const pic = $('pic');
-      pic.classList.remove('shake'); void pic.offsetWidth; pic.classList.add('shake');
+      failStep(`這一格長 ${L(c.col)}、寬 ${L(c.row)}，面積是 ${fmt(c.p)}，放 ${tile.html} 不對。`);
     }
   }
 
@@ -1234,16 +1227,25 @@
   function toggleOp(id) {
     if (locked || cur.phase !== 1) return;
     const q = cur;
-    if (q.applied.has(id)) { q.applied.delete(id); q.order = q.order.filter(x => x !== id); }
+    const adding = !q.applied.has(id);
+    if (!adding) { q.applied.delete(id); q.order = q.order.filter(x => x !== id); }
     else { q.applied.add(id); q.order.push(id); }
     $('side').querySelectorAll('.op').forEach(b => b.setAttribute('aria-pressed', String(q.applied.has(b.dataset.op))));
     paintPic();
     paintTally();
     const r = removedOf(q.applied);
+    if (adding && id === 'cutC') {
+      failStep(`左下角在剪直條、橫條時就會剪到，單獨再剪一次會多剪 ${fmt(mul(q.B.p, q.B.p))}。`);
+      return;
+    }
+    if (adding && r.some(k => k < 0)) {
+      failStep(`左下角還沒被剪掉就先補回，會多出一塊 ${fmt(mul(q.B.p, q.B.p))}。`);
+      return;
+    }
     if (diffSolved(q.applied)) { sfxPut(); finishPhase1(); return; }
     sfxPut();
-    if (r[2] >= 2) setMsg(`左下角的小正方形被<em>剪了 ${r[2]} 次</em>，可是它只有一塊……`, 'bad');
-    else if (r.some(k => k < 0)) setMsg('補得太多了：那裡本來就還在。', 'bad');
+    if (r[2] >= 2) setMsg(`左下角的小正方形被<em>剪了 ${r[2]} 次</em>，可是它只有一塊……`);
+    else if (r.some(k => k < 0)) setMsg('補得太多了：那裡本來就還在。');
     else if (r[0] === 1 && r[3] === 1 && r[2] === 1) setMsg('');
     else setMsg('還有不是黃色的部分沒剪掉。');
   }
@@ -1261,7 +1263,7 @@
         <div class="side-title">剪哪一塊？</div>
         <div class="ops">${q.cutOpts.map(btn).join('')}</div>
         <div class="msg" id="msg"></div>`;
-      $('side').querySelectorAll('[data-cut]').forEach(b => b.addEventListener('click', () => doCut(b.dataset.cut, b)));
+      $('side').querySelectorAll('[data-cut]').forEach(b => b.addEventListener('click', () => doCut(b.dataset.cut)));
     } else if (q.step === 1) {
       $('ask').innerHTML = `剩下 L 型 <em class="nw">${AA} − ${BB}</em>：把<em>乙</em>轉 90°，接到甲的右邊`;
       $('side').innerHTML = `
@@ -1271,7 +1273,7 @@
       $('move-yi').addEventListener('click', doMove);
     }
   }
-  function doCut(k, btn) {
+  function doCut(k) {
     if (locked || cur.phase !== 1 || cur.step !== 0) return;
     const q = cur;
     if (k === 'corner') {
@@ -1280,10 +1282,7 @@
       paintPic();
       renderMove();
     } else {
-      q.mistakes += 1;
-      sfxBad();
-      btn.disabled = true;
-      setMsg(`✗ 剪掉一整條是減掉 ${fmt(mul(q.A.p, q.B.p))}，剩下的不是 ${fmt(mul(q.A.p, q.A.p))} − ${fmt(mul(q.B.p, q.B.p))}。`, 'bad');
+      failStep(`剪掉一整條是減掉 ${fmt(mul(q.A.p, q.B.p))}，剩下的不是 ${fmt(mul(q.A.p, q.A.p))} − ${fmt(mul(q.B.p, q.B.p))}。`);
     }
   }
   function doMove() {
@@ -1396,18 +1395,18 @@
     const v = $('verdict');
     v.classList.toggle('ok', win);
     v.classList.toggle('ng', !win);
-    $('verdict-text').textContent = timeout ? '時間到！' : (win ? '答對了！' : '答錯了');
+    $('verdict-text').textContent = timeout ? '時間到！' : q.failWhy ? '挑戰失敗' : (win ? '答對了！' : '答錯了');
     const usedSec = gameEffects.elapsed(curLimit, deadline);
     gameEffects.showElapsed($('verdict-text'), win ? usedSec : null);
     $('sol-pic').innerHTML = drawFig(q, true);
     const right = q.opts.find(o => o.right);
     $('sol-ans').innerHTML = `${q.title} = ${right.html}`;
-    let why = whyOf(q);
+    let why = q.failWhy ? `<span class="warn">✗ ${q.failWhy}</span><br>` : '';
+    why += whyOf(q);
     if (!timeout && !win) {
       const picked = q.opts.find(o => o.key === answer);
       if (picked) why += `<br><span class="warn">你選的 ${picked.html}：</span>${picked.trap}`;
     }
-    if (q.mistakes) why += `<br><span class="soft">這題拼／剪錯了 ${q.mistakes} 次。</span>`;
     $('sol-why').innerHTML = why;
 
     gameEffects.answer(win);
